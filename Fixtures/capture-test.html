@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yomitom Capture Test Page</title>
+<style>
+  :root { color-scheme: light dark; }
+  body {
+    font-family: -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
+    max-width: 760px; margin: 0 auto; padding: 24px 16px 120px;
+    line-height: 1.8;
+  }
+  h1 { font-size: 22px; }
+  .card {
+    border: 1px solid #8884; border-radius: 10px;
+    padding: 14px 18px; margin: 22px 0;
+  }
+  .card h2 { font-size: 15px; margin: 0 0 4px; }
+  .meta { font-size: 12.5px; opacity: 0.75; margin: 0 0 12px; }
+  .meta b { opacity: 1; }
+  .target { font-size: 20px; margin: 10px 0; }
+  .big { font-size: 26px; }
+  .expect { font-size: 12.5px; background: #4caf5022; border-radius: 6px; padding: 6px 10px; margin-top: 10px; }
+  .warn { background: #ff980022; }
+  code { font-size: 12px; }
+  p.wrapped { font-size: 17px; }
+  #longpage p { margin: 4px 0; font-size: 16px; }
+  canvas { border: 1px dashed #8886; border-radius: 6px; }
+  footer { font-size: 12.5px; opacity: 0.8; margin-top: 40px; }
+</style>
+</head>
+<body>
+
+<h1>Yomitom capture test page</h1>
+<p class="meta">Open this file in <b>Chrome</b> and again in <b>Dia</b>. Hold the trigger key (Option) and hover the words named in each card. To see how each word was read, open <b>Debug Window… → Recent Hovers</b> from the menu bar icon.</p>
+
+<!-- ================================================================ -->
+<div class="card">
+  <h2>Test 1 — Emoji before the word</h2>
+  <p class="meta">Each 😂 is one surrogate pair (index off-by-one per emoji if the unit bug is present). Hover the <b>Japanese words</b>, not the emoji.</p>
+  <div class="target">😂この動画が面白いですね</div>
+  <div class="target">😂😂😂今日は天気がいいので散歩します</div>
+  <div class="target">レビュー👍👍とても美味しい料理でした</div>
+  <div class="expect">Expected: popup shows the exact word under the cursor (面白い when hovering 面白い, 散歩 when hovering 散歩, 美味しい when hovering 美味しい). Bug symptom: the popup shows a word one or more characters to the LEFT of the cursor, or no popup at all.</div>
+</div>
+
+<!-- ================================================================ -->
+<div class="card">
+  <h2>Test 2 — Rare (plane-2) kanji in the sentence</h2>
+  <p class="meta">𠮟 and 𩸽 are surrogate-pair kanji. Hover the words <b>after</b> them, including words 5–10 characters later (tests the look-behind splitting a pair).</p>
+  <div class="target">先生が生徒を𠮟るのは良くない</div>
+  <div class="target">𩸽を食べた後で図書館に行って勉強しました</div>
+  <div class="target">👨‍👩‍👧‍👦家族と新幹線に乗って旅行に行きます</div>
+  <div class="expect">Expected: hovering 良くない, 図書館, 勉強, 新幹線, 旅行 all resolve to the correct word. Bug symptom: shifted word, or the popup silently never appears (Recent Hovers shows <code>no-text</code>).</div>
+</div>
+
+<!-- ================================================================ -->
+<div class="card">
+  <h2>Test 3 — Wrapped paragraph regression</h2>
+  <p class="meta">Tall multi-line paragraph, the case that used to return distant text (視聴 bug). Hover words on the 2nd and 3rd lines.</p>
+  <p class="wrapped">日本語の勉強を始めてから三年になりますが、毎日新しい言葉を覚えるのはまだ難しいです。特に漢字の読み方は文脈によって変わるので、辞書を引きながらニュースの記事を読む練習を続けています。最近は天気予報や料理の番組も字幕なしで理解できるようになってきました。</p>
+  <div class="expect">Expected: the hovered word itself (難しい, 文脈, 辞書, 練習, 字幕…). Never a word from a different paragraph or heading. OCR fallback (<code>ocr</code> in Recent Hovers) is acceptable; wrong text is not.</div>
+</div>
+
+<!-- ================================================================ -->
+<div class="card">
+  <h2>Test 4 — Headings and short labels (metrics/estimate path)</h2>
+  <p class="meta">Single-line, heading-sized elements — the path where the unit bug lives. Hover the middle and end of each line.</p>
+  <div class="target big">図書館の新しい本</div>
+  <div class="target big">🎌日本の文化と歴史について</div>
+  <div class="expect">Expected: correct word at cursor; the strategy will likely be <code>bsearch</code>, <code>metrics</code>, or <code>estimate</code>. The second line (emoji first) is the metrics-path surrogate case.</div>
+</div>
+
+<!-- ================================================================ -->
+<div class="card">
+  <h2>Test 5 — Bottom of a long page</h2>
+  <p class="meta">200 sibling paragraphs are generated below. Scroll to the <b>bottom of the page</b> and hover words in the last few paragraphs (a marker paragraph is highlighted).</p>
+  <div class="expect">Expected: an AX strategy (<code>range</code>/<code>bsearch</code>/<code>metrics</code>) in Recent Hovers — <b>not</b> <code>ocr</code> — and the correct word. Bug symptom: everything below ~paragraph 40 only ever resolves via <code>ocr</code>, or fails.</div>
+  <div id="longpage"></div>
+</div>
+
+<!-- ================================================================ -->
+<div class="card">
+  <h2>Test 6 — OCR tier sanity (unselectable canvas text)</h2>
+  <p class="meta">This text is drawn on a canvas, invisible to the accessibility tree, so it must go through OCR.</p>
+  <canvas id="ocr" width="560" height="80"></canvas>
+  <div class="expect">Expected: popup appears for 天気 / 予報 / 確認; Recent Hovers shows <code>ocr</code>. Failure with <code>ocr-no-permission</code> means screen recording permission was lost.</div>
+</div>
+
+<!-- ================================================================ -->
+<div class="card">
+  <h2>Test 7 — Wrapped headline link (multi-line, no per-char bounds)</h2>
+  <p class="meta">Narrow columns force the headline onto 2–3 lines, like NHK front-page links. Hover words on <b>every visual line</b> — especially the second and last.</p>
+  <div style="width:220px">
+    <a class="target" style="font-size:16px; display:block; line-height:1.25" href="#">福井県3市 大雨危険警報に 土砂災害など引き続き厳重に警戒を</a>
+  </div>
+  <div style="width:160px; margin-top:14px">
+    <a class="target" style="font-size:16px; display:block; line-height:1.25" href="#">気象庁は記録的な大雨のため避難情報の確認を呼びかけています</a>
+  </div>
+  <div class="expect">Expected: 福井県 → 福井県; 土砂災害 and 警戒 on the later lines → the hovered word itself; 避難 / 確認 in the narrower column resolve correctly. Recent Hovers shows <code>metrics-wrap</code> (font ~16) or <code>ocr</code>. Bug symptom: words from the wrong position or the wrong line, resolved via plain <code>metrics</code>.</div>
+</div>
+
+<!-- ================================================================ -->
+<div class="card">
+  <h2>Manual tests (not on this page)</h2>
+  <p class="meta">Run these after the page tests pass:</p>
+  <div class="target" style="font-size:15px">
+    <b>Caps Lock:</b> turn Caps Lock ON, then Option+hover any card above. Expected: trigger still works.<br><br>
+    <b>Re-activation:</b> quit and relaunch Chrome, open this page, hover immediately. Expected: first or second hover works; no relaunch of Yomitom is needed.<br><br>
+    <b>Flag cleanup:</b> quit Yomitom (leave Chrome running), then drag and resize the Chrome window. Expected: normal, instant window movement — no animated/laggy resize.<br><br>
+    <b>Popup self-capture:</b> in Settings, set capture mode to OCR. Hover 天気 in Test 6, keep Option held, and slide the cursor toward the popup's edge. Expected: the popup never shows a lookup of its own dictionary text.
+  </div>
+</div>
+
+<footer>
+  Regression page for text capture. Pairs with <code>docs/CAPTURE.md</code>. The same cases run as automated tests against simulated apps; this page checks the real ones.
+</footer>
+
+<script>
+  // Test 5: generate 200 sibling paragraphs so the cursor's paragraph sits far
+  // past any child-enumeration cap in the AX tree walk.
+  (function () {
+    const host = document.getElementById("longpage");
+    const words = ["学校", "電車", "音楽", "映画", "料理", "旅行", "写真", "散歩", "買い物", "宿題"];
+    let html = "";
+    for (let i = 1; i <= 200; i++) {
+      const w = words[i % words.length];
+      const mark = (i === 195)
+        ? ' style="background:#ffeb3b55;border-radius:4px;padding:0 4px"'
+        : "";
+      html += `<p${mark}>第${i}段落：今日は${w}について日本語で短い文章を書きます。</p>`;
+    }
+    host.innerHTML = html;
+  })();
+
+  // Test 6: draw Japanese text on a canvas (no AX text -> OCR tier only).
+  (function () {
+    const canvas = document.getElementById("ocr");
+    const ctx = canvas.getContext("2d");
+    const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    ctx.fillStyle = dark ? "#1e1e1e" : "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = dark ? "#eeeeee" : "#111111";
+    ctx.font = "28px 'Hiragino Sans', sans-serif";
+    ctx.fillText("明日の天気予報を確認してください", 20, 50);
+  })();
+</script>
+
+</body>
+</html>

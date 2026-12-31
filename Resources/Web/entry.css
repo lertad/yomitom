@@ -1,0 +1,67 @@
+:root {
+  color-scheme: light dark;
+  --secondary: -apple-system-secondary-label;
+  --tertiary: -apple-system-tertiary-label;
+  --separator: -apple-system-separator;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font: 13px/1.45 -apple-system, "Hiragino Sans", sans-serif;
+  color: -apple-system-label;
+  -webkit-font-smoothing: antialiased;
+  cursor: default;
+}
+
+/* Text behind the popup shows through the vibrancy. This keeps it readable. */
+body.popup { background: color-mix(in srgb, Canvas 55%, transparent); }
+
+/* The standard scroll bar's opaque track would show as a band over the vibrancy. */
+::-webkit-scrollbar { width: 9px; }
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, CanvasText 28%, transparent);
+  border: 2px solid transparent;
+  border-radius: 5px;
+  background-clip: padding-box;
+}
+
+main { padding: 2px 14px 8px; }
+
+article { padding: 12px 0; display: grid; gap: 8px; }
+article + article { border-top: 1px solid var(--separator); }
+
+header { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 12px; }
+.reading { color: var(--secondary); font-size: 14px; line-height: 1.4; }
+h2 { margin: 0; font-size: 24px; font-weight: 500; line-height: 1.25; }
+
+.mora { border-top: 1.5px solid transparent; }
+.mora.high { border-top-color: currentColor; }
+.mora.drop { border-right: 1.5px solid currentColor; padding-right: 1px; margin-right: 1px; }
+
+.pills { display: flex; flex-wrap: wrap; gap: 5px; }
+header .pills { padding-bottom: 3px; }
+.pill {
+  --tint: -apple-system-gray;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 11px;
+  line-height: 16px;
+  background: color-mix(in srgb, var(--tint) 18%, transparent);
+  color: color-mix(in srgb, var(--tint) 45%, CanvasText);
+}
+.pill.pitch { --tint: -apple-system-purple; }
+.pill.frequency { --tint: -apple-system-blue; }
+.pill.rule { --tint: -apple-system-green; }
+
+.glossary { font-size: 14px; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+.glossary ul, .glossary ol { margin: 4px 0; padding-left: 20px; }
+.glossary li { margin: 2px 0; }
+.glossary table { margin: 4px 0; border-collapse: collapse; }
+.glossary th, .glossary td { border: 1px solid var(--separator); padding: 2px 6px; }
+.glossary th { text-align: left; font-weight: 500; }
+.glossary .link { text-decoration: underline dotted; }
+.glossary .image { color: var(--tertiary); font-size: 12px; }
+
+footer { color: var(--secondary); font-size: 11px; }

@@ -1,0 +1,16 @@
+.build/
+dist/
+.DS_Store
+*.log
+xcuserdata/
+.swiftpm/
+
+# Dictionaries, databases, backups and private reference material stay local
+/reference/
+/backups/
+*.zip
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.*
