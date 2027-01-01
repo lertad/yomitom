@@ -29,9 +29,18 @@ Version 2.0.0, native Swift, in daily use by its author. The repository is priva
 
 If something is wrong, **Debug Window… → Recent Hovers → Copy Log** says how each word was read.
 
+## Saved for a later build: kanji details
+
+The proposed design, which the author asked to save for later. Start only when asked.
+
+- Below the word's entry, one compact line for each kanji in it: meanings, on readings and kun readings. No stroke counts, grades or index numbers.
+- Always shown, not opened by a click as in Yomitan, because the popup closes when the trigger key is released. It goes last so the definition stays first, and Settings gets a switch to hide it.
+- KANJIDIC joins **Get Recommended…**. Import its `kanji_bank` files into a new table, which needs a schema upgrade: back up the live database first and test on a copy.
+- Then remove the "not supported" notes in the README, `DECISIONS.md`, `KNOWN-ISSUES.md` and `RecommendedDictionaries.swift`.
+
 ## Roadmap, not started
 
 Ideas. None is approved for building yet.
 
-- A ready-made download: Developer ID signing, notarization and updates. Checking for dictionary updates. Kanji entries.
+- A ready-made download: Developer ID signing, notarization and updates. Checking for dictionary updates.
 - Search box for typed words, lookup history, lookups inside the popup, Anki export, audio.

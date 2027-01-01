@@ -12,6 +12,12 @@ Hold <kbd>⌥ Option</kbd> and hover over Japanese text anywhere on your Mac to 
 - **Uses [Yomitan](https://yomitan.wiki/dictionaries/#japanese) dictionaries** (format 3), and can download the recommended ones for you.
 - **Private:** what you read never leaves your Mac. The app goes online only when you ask it to download a dictionary.
 
+## Why I made this
+
+I was already using [Yomitan](https://github.com/yomidevs/yomitan) to read Japanese in my browser. To immerse myself more, I switched my Mac's interface to Japanese. Suddenly the words I wanted to look up were in menus, settings and apps, where a browser extension can't reach. I needed a Yomitan that worked across all of macOS, so I made Yomitom.
+
+It exists thanks to Yomitan and the people behind it. They share their work as open source, which let me adapt its word inflection rules, build on its dictionary format and follow its way of looking up words. Yomitom is a separate Mac app written in Swift, not a fork, but the idea and the groundwork are theirs. If you read Japanese in a browser, use Yomitan.
+
 ## Install
 
 There is no ready-made download yet, so you build it yourself. You need macOS 14 or later and Xcode (made with Xcode 27.3, Swift 6.4). Nothing else has to be installed.
