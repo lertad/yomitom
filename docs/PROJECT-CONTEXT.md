@@ -4,7 +4,7 @@ Updated 2027-01-01.
 
 ## State
 
-Version 2.0.0, native Swift, in daily use by its author. The repository is private and being prepared for release as source code under GPL-3.0-or-later. Publishing needs the author's go-ahead. All automated checks pass, and the user confirmed on 2027-01-01 that it works live. Repeat the checklist below after changing capture, permissions or the popup.
+Version 2.0.0, native Swift, in daily use by its author. The source code is public under GPL-3.0-or-later since 2027-01-01, after a scan of the whole history for private data. There is no ready-made download yet. All automated checks pass, and the user confirmed on 2027-01-01 that it works live. Repeat the checklist below after changing capture, permissions or the popup.
 
 ## What was verified
 
@@ -12,11 +12,6 @@ Version 2.0.0, native Swift, in daily use by its author. The repository is priva
 - Importing Jitendex from its zip: 419,067 terms in 12 s with 61 MB of memory, matching the first version's data row for row. Importing it again replaces it, and the file returns to its original size.
 - The four recommended dictionaries download and install through the app's own code (`YOMITOM_TEST_DOWNLOADS=1 swift test --filter realDownloads`).
 - The packaged app starts, idles at 0% CPU and quits cleanly. It links only to macOS libraries.
-
-## Before making the repository public
-
-- Scan the whole history again for private data.
-- Update the last rule in `AGENTS.md`, which expects a private repository.
 
 ## Live checklist
 

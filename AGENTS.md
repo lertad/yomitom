@@ -15,4 +15,4 @@ Read [current context](docs/PROJECT-CONTEXT.md) first, then the [decisions](docs
 - Dictionary files are untrusted input. The renderer builds elements from an allowlist. Never insert dictionary text as HTML.
 - What people read is private. Never write captured text to disk or to the system log.
 - Before committing, run `swift test` and `swift format lint -r Sources Tests`. Never commit dictionaries, databases or personal data.
-- After verifying outgoing commits and that origin is the **private** repository `lertad/yomitom`, push completed work on the working branch. Ask before changing remotes, rewriting history, making it public, publishing a release or deploying.
+- `lertad/yomitom` is **public**: everyone can read a push at once, and it can't be reliably taken back. Commit finished work locally, scan the outgoing commits for private data, and ask before pushing. Also ask before changing remotes or visibility, rewriting history, publishing a release or deploying.
