@@ -47,10 +47,19 @@ struct HoverTriggerTests {
     #expect(trigger.isHeld)
   }
 
-  @Test func escapeIsReported() {
+  @Test func escapeCancelsTheLookupThatIsWaiting() async {
     trigger.flagsChanged(.maskAlternate, at: point)
     trigger.keyPressed(53)
-    #expect(log.events == [.began, .escape])
+    // A hand resting on the mouse must not bring the popup back.
+    trigger.mouseMoved(to: CGPoint(x: 12, y: 11), flags: .maskAlternate)
+    await wait(0.3)
+    #expect(!log.events.contains { if case .dwelled = $0 { true } else { false } })
+    #expect(log.events.contains(.escape))
+    // Pointing somewhere else with the key still down looks up again.
+    let next = CGPoint(x: 60, y: 10)
+    trigger.mouseMoved(to: next, flags: .maskAlternate)
+    await wait(0.3)
+    #expect(log.events.last == .dwelled(next))
   }
 
   /// Key-up events can be lost, which would leave the popup stuck on screen.
@@ -66,6 +75,24 @@ struct HoverTriggerTests {
     trigger.mouseMoved(to: CGPoint(x: 13, y: 12), flags: .maskAlternate)
     await wait(0.25)
     #expect(log.events.filter { if case .dwelled = $0 { true } else { false } }.count == 1)
+  }
+
+  /// Ordinary typing must never reach the app, also when event taps are unavailable.
+  @Test func withoutEventTapsInputIsOnlyFollowedWhileTheKeyIsHeld() throws {
+    let monitor = HoverMonitor()
+    let event = try #require(CGEvent(source: nil))
+    monitor.startGlobalMonitors()
+    #expect(!monitor.isFollowingInput)
+    event.flags = .maskAlternate
+    monitor.receive(.flagsChanged, event)
+    #expect(monitor.isFollowingInput)
+    event.flags = []
+    monitor.receive(.flagsChanged, event)
+    #expect(!monitor.isFollowingInput)
+    event.flags = .maskAlternate
+    monitor.receive(.flagsChanged, event)
+    monitor.stop()
+    #expect(!monitor.isFollowingInput)
   }
 
   @Test func shiftHasToBeHeldLonger() async {

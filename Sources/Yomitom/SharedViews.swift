@@ -22,11 +22,18 @@ struct RowLabel: View {
 struct StatusBadge: View {
   let isGranted: Bool
   let text: String
+  /// Nothing is wrong when it is missing.
+  var isOptional = false
 
   var body: some View {
-    Label(text, systemImage: isGranted ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-      .foregroundStyle(isGranted ? .green : .orange)
+    Label(text, systemImage: symbol)
+      .foregroundStyle(isGranted ? .green : isOptional ? .secondary : .orange)
       .labelStyle(BadgeStyle())
+  }
+
+  private var symbol: String {
+    if isGranted { return "checkmark.circle.fill" }
+    return isOptional ? "minus.circle" : "exclamationmark.triangle.fill"
   }
 
   private struct BadgeStyle: LabelStyle {

@@ -122,7 +122,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenu
     }
     add(settings.isEnabled ? "Yomitom is on" : "Yomitom is off", nil)
     if !model.permissions.accessibility { add("⚠️ Accessibility access needed…", #selector(openSetup)) }
-    if model.library.dictionaries.isEmpty { add("⚠️ No dictionaries yet…", #selector(openSetup)) }
+    if !model.library.canLookUp {
+      add(
+        model.library.dictionaries.isEmpty ? "⚠️ No dictionaries yet…" : "⚠️ No definitions to show…",
+        #selector(openSetup))
+    }
     menu.addItem(.separator())
     add(settings.isEnabled ? "Disable" : "Enable", #selector(toggle))
     menu.addItem(.separator())

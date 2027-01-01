@@ -68,6 +68,20 @@ struct DictionaryStoreTests {
     #expect(try workspace.rowCount("dictionaries") == 1)
   }
 
+  @Test func anUpdateWithoutEntriesLeavesTheOldDictionaryAlone() throws {
+    try workspace.install("A [2025-06-01]", terms: [term("猫", "ねこ")])
+    // No rows at all, and rows too short to be entries.
+    for rows in ["[]", #"[["鳥", "とり"]]"#] {
+      let empty = try workspace.zip([
+        "index.json": #"{"title": "A [2026-01-01]", "format": 3}"#, "term_bank_1.json": rows,
+      ])
+      #expect(throws: YomitomError.self) { try workspace.store.importDictionary(from: empty) }
+      #expect(try workspace.words("猫") == ["猫"])
+      #expect(try workspace.store.dictionaries().map(\.title) == ["A [2025-06-01]"])
+      #expect(try workspace.rowCount("dictionaries") == 1)
+    }
+  }
+
   @Test func quittingDuringAnImportIsCleanedUp() throws {
     try workspace.install("A", terms: [term("猫", "ねこ")])
     try workspace.store.write {

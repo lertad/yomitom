@@ -74,6 +74,18 @@
         try await save(
           DebugView(model: ready, openSettings: {}, initialIndex: 5), "debug",
           size: CGSize(width: 900, height: 560))
+        ready.hover.records = [
+          HoverRecord(
+            point: CGPoint(x: 412, y: 300), app: "Finder", method: "range",
+            detail: "role=AXStaticText web=false chars=12 frame=380,290 160x20 index=3", milliseconds: 9,
+            word: "書類", text: "書類を開く"),
+          HoverRecord(
+            point: CGPoint(x: 90, y: 41), app: "Safari", method: "no-text-element+ocr-no-char",
+            detail: "role=AXToolbar web=false chars=0 frame=0,30 1440x52", milliseconds: 142),
+        ]
+        try await save(
+          DebugView(model: ready, openSettings: {}, pane: .hovers), "debug-hovers",
+          size: CGSize(width: 900, height: 560))
         for (title, text) in [
           ("popup-verb", "食べさせられたくなかった"), ("popup-noun", "日本語の勉強"), ("popup-long", "掛ける"),
         ] {

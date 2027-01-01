@@ -71,7 +71,7 @@ struct HoverControllerTests {
           Capture(
             text: "日本語の勉強", cursorIndex: index,
             characterBounds: CGRect(x: 100 + index * 20, y: 100, width: 20, height: 20),
-            strategy: .range, detail: ""))
+            strategy: .range, detail: "role=AXStaticText"))
       },
       lookUp: { [store] in try await store.lookup($0, scanLength: $1) })
   }
@@ -82,6 +82,25 @@ struct HoverControllerTests {
     await controller.finishCurrentHover()
     #expect(popup.presented == [CGRect(x: 100, y: 100, width: 60, height: 20)])
     #expect(controller.records.last?.outcome == "range: 日本語")
+  }
+
+  /// The log goes into public bug reports, so what was on screen has to be asked for.
+  @Test func theLogLeavesOutTheTextUnlessAskedForIt() async throws {
+    let controller = controller()
+    for place in [point, CGPoint(x: 165, y: 110)] {  // A word, and の, which has no entry.
+      controller.handle(.dwelled(place))
+      await controller.finishCurrentHover()
+    }
+    #expect(controller.records.count == 2)
+    for record in controller.records {
+      let line = record.line(includingText: false)
+      #expect(line.contains("range") && line.contains("role=AXStaticText"))
+      #expect(!"日本語の勉強".contains { line.contains($0) })
+    }
+    #expect(controller.records[0].line(includingText: true).contains("range: 日本語"))
+    #expect(controller.records[1].line(includingText: true).contains("text=の勉強"))
+    controller.clearRecords()
+    #expect(controller.records.isEmpty)
   }
 
   /// A capture that finishes late must not leave the popup on screen.
@@ -162,7 +181,7 @@ struct HoverControllerTests {
       await controller.finishCurrentHover()
       #expect(popup.visibleFrame == nil)
     }
-    #expect(controller.records.map(\.outcome).contains("range: no match"))
+    #expect(controller.records.map(\.outcome).contains("range, no match"))
     #expect(controller.records.last?.outcome == "no-text")
   }
 }

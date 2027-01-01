@@ -37,6 +37,9 @@ final class DictionaryLibrary {
 
   var isBusy: Bool { activity != nil }
 
+  /// Pitch accent and frequency lists only add to a definition, so they aren't enough alone.
+  var canLookUp: Bool { dictionaries.contains { $0.isEnabled && $0.termCount > 0 } }
+
   func reload() {
     do { dictionaries = try store.dictionaries() } catch { report(error) }
   }

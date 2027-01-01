@@ -24,6 +24,7 @@ public struct Capture: Equatable, Sendable {
   /// The character's rectangle, or nil when unknown.
   public let characterBounds: CGRect?
   public let strategy: Strategy
+  /// How the text was found. Never contains any of it, so it is safe to share.
   public let detail: String
 
   public init(
@@ -34,6 +35,11 @@ public struct Capture: Equatable, Sendable {
     self.characterBounds = characterBounds
     self.strategy = strategy
     self.detail = detail
+  }
+
+  /// The first characters from the pointer on, to recognise the place by.
+  public var preview: String {
+    String(String.UnicodeScalarView(text.unicodeScalars.dropFirst(cursorIndex).prefix(6)))
   }
 
   /// The index was worked out rather than reported, so it can be off by a few characters.
@@ -185,11 +191,10 @@ enum CaptureResolver {
 
     let reported = element.characterBounds(index)
     let cursor = slice.scalarIndex(utf16Offset: index - start)
-    let preview = String(String.UnicodeScalarView(slice.unicodeScalars.dropFirst(cursor).prefix(6)))
     let capture = Capture(
       text: slice, cursorIndex: cursor, characterBounds: reported ?? hit.bounds,
       strategy: hit.strategy,
-      detail: "\(describe(element, count: total)) index=\(index) text=\(preview)")
+      detail: "\(describe(element, count: total)) index=\(index)")
     return .success(
       Found(
         capture: capture, reportedBounds: reported, isCoveredByFrame: element.covers(point),

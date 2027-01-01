@@ -21,6 +21,8 @@ Each has a test unless noted.
 | Popup stuck when the key was released during a slow capture | Each hover is one cancellable task |
 | Trigger stuck after a missed key-up | Every mouse event also carries the key state |
 | A failed re-import deleted the dictionary | Hidden until complete, then swapped |
+| An update without entries replaced a working dictionary (found in 2.0.0) | Refused before the swap |
+| Escape during the short wait didn't stop the popup (found in 2.0.0) | Escape drops the waiting lookup |
 | Half-width katakana and Finder file names never matched | Composed before lookup, with source lengths kept |
 | The right half of a character found the next one | Hit testing by character box, not nearest caret |
 | Popup appeared at the start of the line, not the word | Character position measured from the layout |

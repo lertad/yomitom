@@ -10,6 +10,8 @@ import Foundation
 /// The rule table is modelled on japanese-transforms.js from Yomitan,
 /// Copyright (C) 2024-2026 Yomitan Authors, GPL-3.0-or-later.
 /// https://github.com/yomidevs/yomitan
+/// Rewritten in Swift for Yomitom with a different structure, January 2027. The Yomitan
+/// revision it was first based on was not recorded.
 struct Conditions: OptionSet, Hashable, Sendable {
   let rawValue: UInt8
   static let ichidan = Conditions(rawValue: 1 << 0)

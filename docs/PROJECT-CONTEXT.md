@@ -4,7 +4,7 @@ Updated 2027-01-01.
 
 ## State
 
-Version 2.0.0, native Swift, in daily use by its author. The source code is public under GPL-3.0-or-later since 2027-01-01, after a scan of the whole history for private data. There is no ready-made download yet. All automated checks pass, and the user confirmed on 2027-01-01 that it works live. Repeat the checklist below after changing capture, permissions or the popup.
+Version 2.0.1, native Swift, in daily use by its author. The source code is public under GPL-3.0-or-later since 2027-01-01, after a scan of the whole history for private data. There is no ready-made download yet. All automated checks pass, and the user confirmed on 2027-01-01 that it works live. Repeat the checklist below after changing capture, permissions or the popup.
 
 ## What was verified
 
@@ -35,7 +35,16 @@ The proposed design, which the author asked to save for later. Start only when a
 
 ## Roadmap, not started
 
-Ideas. None is approved for building yet.
+Ideas, partly from an outside review. None is approved for building yet. On 2027-01-01 the author said no new features are needed for now.
 
+- **Pin the popup** with a shortcut, so the trigger can be released. Probably first, because copying, lookups inside the popup and longer reading all depend on it.
+- Copy the word, reading or definition.
+- **Look Up…** in the menu for typed words. The Debug window already does most of it.
+- Leave chosen apps alone.
+- Pitch accent in **Get Recommended…**. Yomitan's own list has none. The README explains the manual way.
+- Anki export, audio, images in entries, vertical text, the app in other languages.
+- Saved words or lookup history, only if switched on by the user, because nothing read is kept today.
 - A ready-made download: Developer ID signing, notarization and updates. Checking for dictionary updates.
-- Search box for typed words, lookup history, lookups inside the popup, Anki export, audio.
+- A picture in the README of Yomitom working on a Japanese menu or in Finder, which shows its point better than an entry alone.
+
+Not planned: AI definitions, accounts, analytics, a flashcard system or general translation.

@@ -73,7 +73,13 @@ public final class HoverTrigger {
   }
 
   func keyPressed(_ code: Int64) {
-    if code == 53 { return onEvent(.escape) }
+    if code == 53 {
+      // Also drops a lookup that is still waiting, until the pointer really moves on.
+      timer?.invalidate()
+      timer = nil
+      lastLookup = position
+      return onEvent(.escape)
+    }
     isSuppressed = true
     release()
   }
@@ -124,6 +130,8 @@ public final class HoverMonitor {
   private var modifierTap: Tap?
   private var pointerTap: Tap?
   private var monitors: [Any] = []
+  /// Stand in for `pointerTap`, so they also exist only while the trigger is held.
+  private var pointerMonitors: [Any] = []
 
   public init() {}
 
@@ -138,7 +146,6 @@ public final class HoverMonitor {
       source = .eventTap
     } else {
       startGlobalMonitors()
-      source = .globalMonitors
     }
   }
 
@@ -148,14 +155,16 @@ public final class HoverMonitor {
     modifierTap?.invalidate()
     pointerTap?.invalidate()
     (modifierTap, pointerTap) = (nil, nil)
-    monitors.forEach(NSEvent.removeMonitor)
-    monitors = []
+    (monitors + pointerMonitors).forEach(NSEvent.removeMonitor)
+    (monitors, pointerMonitors) = ([], [])
     source = nil
   }
 
   public static var pointerLocation: CGPoint { CGEvent(source: nil)?.location ?? .zero }
 
-  fileprivate func receive(_ type: CGEventType, _ event: CGEvent) {
+  var isFollowingInput: Bool { pointerTap?.isEnabled ?? !pointerMonitors.isEmpty }
+
+  func receive(_ type: CGEventType, _ event: CGEvent) {
     switch type {
     case .tapDisabledByTimeout, .tapDisabledByUserInput:
       // macOS switches off taps it considers slow. Re-read the keys in case one changed.
@@ -166,23 +175,31 @@ public final class HoverMonitor {
     case .keyDown: trigger.keyPressed(event.getIntegerValueField(.keyboardEventKeycode))
     default: trigger.mouseMoved(to: event.location, flags: event.flags)
     }
-    let shouldFollow = trigger.isHeld
-    if pointerTap?.isEnabled != shouldFollow { pointerTap?.isEnabled = shouldFollow }
+    if isFollowingInput != trigger.isHeld { followInput(trigger.isHeld) }
   }
 
-  private func startGlobalMonitors() {
-    func watch(_ mask: NSEvent.EventTypeMask, _ handler: @escaping @MainActor (CGEvent) -> Void) {
-      let monitor = NSEvent.addGlobalMonitorForEvents(matching: mask) { event in
-        MainActor.assumeIsolated { if let event = event.cgEvent { handler(event) } }
-      }
-      if let monitor { monitors.append(monitor) }
+  private func followInput(_ isOn: Bool) {
+    if let pointerTap {
+      pointerTap.isEnabled = isOn
+    } else if isOn {
+      pointerMonitors = [
+        watch([.mouseMoved, .leftMouseDragged, .rightMouseDragged], as: .mouseMoved),
+        watch(.keyDown, as: .keyDown),
+      ].compactMap { $0 }
+    } else {
+      pointerMonitors.forEach(NSEvent.removeMonitor)
+      pointerMonitors = []
     }
-    watch(.flagsChanged) { [weak self] in self?.receive(.flagsChanged, $0) }
-    watch([.mouseMoved, .leftMouseDragged, .rightMouseDragged]) { [weak self] in
-      self?.receive(.mouseMoved, $0)
-    }
-    watch(.keyDown) { [weak self] event in
-      if self?.trigger.isHeld == true { self?.receive(.keyDown, event) }
+  }
+
+  func startGlobalMonitors() {
+    monitors = [watch(.flagsChanged, as: .flagsChanged)].compactMap { $0 }
+    source = .globalMonitors
+  }
+
+  private func watch(_ mask: NSEvent.EventTypeMask, as type: CGEventType) -> Any? {
+    NSEvent.addGlobalMonitorForEvents(matching: mask) { [weak self] event in
+      MainActor.assumeIsolated { if let event = event.cgEvent { self?.receive(type, event) } }
     }
   }
 }

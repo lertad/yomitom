@@ -17,12 +17,14 @@ final class DictionaryLibraryTests {
   }
 
   /// A one-word dictionary, as a download would deliver it.
-  private nonisolated static func zip(_ title: String, in folder: URL) throws -> URL {
+  private nonisolated static func zip(
+    _ title: String, in folder: URL, bank: String = "term_bank_1.json",
+    rows: String = #"[["猫", "ねこ", "", "", 0, ["cat"], 1, ""]]"#
+  ) throws -> URL {
     let source = folder.appending(path: UUID().uuidString)
     try FileManager.default.createDirectory(at: source, withIntermediateDirectories: true)
     try Data(#"{"title": "\#(title)", "format": 3}"#.utf8).write(to: source.appending(path: "index.json"))
-    try Data(#"[["猫", "ねこ", "", "", 0, ["cat"], 1, ""]]"#.utf8)
-      .write(to: source.appending(path: "term_bank_1.json"))
+    try Data(rows.utf8).write(to: source.appending(path: bank))
     let zip = folder.appending(path: "\(UUID().uuidString).tmp")
     let process = Process()
     process.executableURL = URL(filePath: "/usr/bin/zip")
@@ -82,6 +84,25 @@ final class DictionaryLibraryTests {
     await library.downloadTask?.value
     #expect(library.dictionaries.isEmpty && library.downloads.isEmpty)
     #expect(!library.isBusy && library.canDownload && library.notice == nil)
+  }
+
+  @Test func onlyAnEnabledDictionaryWithWordsIsEnoughToLookUp() async throws {
+    let folder = folder
+    let library = try library { url, _ in
+      url.absoluteString.contains("BCCWJ")
+        ? try Self.zip(
+          "BCCWJ", in: folder, bank: "term_meta_bank_1.json", rows: #"[["猫", "freq", 1]]"#)
+        : try Self.zip("Jitendex", in: folder)
+    }
+    #expect(!library.canLookUp)
+    library.download(try #require(RecommendedDictionary.all.first { $0.name == "BCCWJ" }))
+    await library.downloadTask?.value
+    #expect(library.dictionaries.count == 1 && !library.canLookUp)
+    library.download(jitendex)
+    await library.downloadTask?.value
+    #expect(library.canLookUp)
+    library.setEnabled(false, library.dictionaries[1])
+    #expect(!library.canLookUp)
   }
 
   @Test func recommendationsAreDownloadedSecurely() {

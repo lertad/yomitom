@@ -40,7 +40,7 @@ Without a certificate, run `YOMITOM_SIGN_IDENTITY=- scripts/install.sh --launch`
 | Permission | Why | Without it |
 |---|---|---|
 | Accessibility | Reads the text under the pointer and notices the trigger key | Nothing works |
-| Screen Recording | Reads text in pictures, where apps don't expose it | Images, PDFs and similar can't be read |
+| Screen Recording (optional) | Reads text in pictures, where apps don't expose it | Images, PDFs and similar can't be read |
 
 If macOS shows access as granted but Yomitom disagrees, remove Yomitom from the list in System Settings and add it again.
 
@@ -55,6 +55,8 @@ Yomitom comes without dictionaries. As in Yomitan, choose **Get Recommended Dict
 | [BCCWJ](https://github.com/Kuuuube/yomitan-dictionaries#bccwj-suw-luw-combined) | How common a word is in written Japanese |
 | [JPDB](https://github.com/Kuuuube/yomitan-dictionaries#jpdb-v22-frequency) | How common a word is in anime, dramas, novels and games |
 
+None of these has pitch accent. For that, download [Kanjium Pitch Accents](https://github.com/yomidevs/yomitan/raw/dictionaries/kanjium_pitch_accents.zip) (from [Kanjium](https://github.com/mifunetoshiro/kanjium), CC BY-SA 4.0) and choose **Import…** in Settings. Pitch accent and frequency dictionaries add to a definition, so they need one like Jitendex beside them.
+
 **Get Latest** replaces an installed Jitendex or JMnedict with the newest release and keeps its place in the order.
 
 The list follows [Yomitan's dictionary page](https://yomitan.wiki/dictionaries/#japanese), which explains more options. To use another dictionary, download its zip, don't unpack it, and choose **Import…** in Settings. Kanji-only dictionaries such as KANJIDIC aren't supported yet. Each dictionary has its own licence.
@@ -63,7 +65,7 @@ The list follows [Yomitan's dictionary page](https://yomitan.wiki/dictionaries/#
 
 Yomitom lives in the menu bar as **¥**. Hold the trigger key and point at a word. Move into the popup to scroll it, and release the key or press <kbd>Esc</kbd> to close it. Settings has the trigger key, popup size, theme, dictionary order and launch at login.
 
-If a word is read wrongly, **Debug Window… → Recent Hovers** shows how it was read. **Copy Log** is useful in a bug report, but it contains the text you hovered over, so check it first. [Known issues](docs/KNOWN-ISSUES.md) lists the limits, such as vertical text.
+If a word is read wrongly, **Debug Window… → Recent Hovers** shows how it was read. **Copy Log** is made for bug reports: it names the apps you used but leaves out the text you pointed at. **Copy With Text** includes it for the rows you select, so check that before sharing. [Known issues](docs/KNOWN-ISSUES.md) lists the limits, such as vertical text.
 
 ### Data, backup and restore
 

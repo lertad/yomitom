@@ -64,6 +64,6 @@ They build their accessibility tree only on request. After a failed capture, set
 
 ## Debugging a new failure
 
-1. Hover it, then open **Debug Window… → Recent Hovers**. The result names the strategy or the reason, and the detail shows the element's role, size and character count.
+1. Hover it, then open **Debug Window… → Recent Hovers**. Logs from other people leave out the words. Keep it that way: text goes in `HoverRecord.word` and `text`, never in `detail` or a failure's reason. The result names the strategy or the reason, and the detail shows the element's role, size and character count.
 2. Reproduce it in `Tests/YomitomCaptureTests` with a `FakeElement` that answers as the app did.
 3. Fix it, and run `Fixtures/capture-test.html` in Chrome and Dia.

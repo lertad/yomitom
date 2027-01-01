@@ -113,7 +113,7 @@ actor ScreenTextReader {
     return .success(
       Capture(
         text: text, cursorIndex: best.index - start, characterBounds: best.bounds, strategy: .ocr,
-        detail: "text=\(String(text.dropFirst(best.index - start).prefix(6)))"))
+        detail: "OCR"))
   }
 
   /// Vision sometimes returns one box for several characters. Those boxes are shared

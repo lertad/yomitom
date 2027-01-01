@@ -4,8 +4,8 @@ extension DictionaryStore {
   /// Imports a Yomitan format 3 zip. Blocking: call it off the main thread.
   ///
   /// The new dictionary stays hidden until every bank is in, then replaces any
-  /// dictionary with the same title, or another release of it, in one step. A failed import leaves the existing
-  /// dictionary alone.
+  /// dictionary with the same title, or another release of it, in one step. A failed or
+  /// empty import leaves the existing dictionary alone.
   public func importDictionary(
     from zip: URL, onProgress: @Sendable (ImportProgress) -> Void = { _ in }
   ) throws -> ImportSummary {
@@ -43,6 +43,9 @@ extension DictionaryStore {
         progress.metaCount += try importBank(archive, bank) { try Self.insertMeta($0, id, $1) }
         progress.banksDone += 1
         onProgress(progress)
+      }
+      guard progress.termCount + progress.metaCount > 0 else {
+        throw YomitomError.notADictionary("“\(index.title)” has no entries, so nothing was changed.")
       }
       progress.phase = .finishing
       onProgress(progress)

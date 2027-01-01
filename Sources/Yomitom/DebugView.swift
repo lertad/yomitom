@@ -30,9 +30,12 @@ struct DebugView: View {
         HoverTextView(text: $text, highlight: highlight, onHover: lookUp)
           .clipShape(RoundedRectangle(cornerRadius: 8))
           .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator))
-        if model.library.dictionaries.isEmpty {
+        if !model.library.canLookUp {
           HStack {
-            Text("No dictionaries imported yet.").foregroundStyle(.secondary)
+            Text(
+              model.library.dictionaries.isEmpty
+                ? "No dictionaries imported yet." : "No dictionary with definitions is on."
+            ).foregroundStyle(.secondary)
             Button("Open Settings…", action: openSettings)
           }
         }
@@ -131,6 +134,7 @@ private struct EntryContainer: NSViewRepresentable {
 /// How each recent hover was read. The first thing to look at when an app misbehaves.
 private struct HoverLog: View {
   let hover: HoverController
+  @State private var selection: Set<HoverRecord.ID> = []
 
   var body: some View {
     if hover.records.isEmpty {
@@ -138,28 +142,38 @@ private struct HoverLog: View {
         "No hovers yet", systemImage: "cursorarrow.rays",
         description: Text("Hold the trigger key over text in any app. Kept in memory only."))
     } else {
-      Table(hover.records.reversed()) {
+      Table(hover.records.reversed(), selection: $selection) {
         TableColumn("Time") { Text($0.date, format: .dateTime.hour().minute().second()) }.width(70)
         TableColumn("App", value: \.app).width(min: 60, ideal: 90)
         TableColumn("Result", value: \.outcome).width(min: 90, ideal: 150)
         TableColumn("ms") { Text($0.milliseconds, format: .number.precision(.fractionLength(0))) }
           .width(36)
-        TableColumn("Detail", value: \.detail)
+        TableColumn("Detail", value: \.fullDetail)
       }
       Divider()
-      HStack {
-        Text("Kept in memory only.").font(.caption).foregroundStyle(.secondary)
-        Spacer()
-        Button("Copy Log") { copy(hover.records.map(line).joined(separator: "\n")) }
+      VStack(alignment: .leading, spacing: 8) {
+        Text(
+          "Kept in memory only. Copy Log leaves out the text you pointed at. To include it, select rows and choose Copy With Text."
+        )
+        .font(.caption).foregroundStyle(.secondary)
+        .fixedSize(horizontal: false, vertical: true)
+        HStack {
+          Button("Clear") { hover.clearRecords() }
+          Spacer()
+          Button("Copy With Text") {
+            copyLog(hover.records.filter { selection.contains($0.id) }, includingText: true)
+          }
+          .disabled(!hover.records.contains { selection.contains($0.id) })
+          .help("Copies the selected rows, including the words in them")
+          Button("Copy Log") { copyLog(hover.records, includingText: false) }
+        }
       }
       .padding(10)
     }
   }
 
-  private func line(_ record: HoverRecord) -> String {
-    let point = "(\(Int(record.point.x)), \(Int(record.point.y)))"
-    return
-      "\(record.date.formatted(.iso8601)) \(record.app) \(point) \(record.outcome) \(Int(record.milliseconds)) ms \(record.detail)"
+  private func copyLog(_ records: [HoverRecord], includingText: Bool) {
+    copy(records.map { $0.line(includingText: includingText) }.joined(separator: "\n"))
   }
 }
 

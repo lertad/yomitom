@@ -21,9 +21,24 @@ struct HoverRecord: Identifiable {
   let date = Date.now
   let point: CGPoint
   let app: String
-  let outcome: String
+  /// How the text was read, or why not. Like `detail`, never contains text from the screen.
+  let method: String
   let detail: String
   let milliseconds: Double
+  /// The entry that was shown.
+  var word: String?
+  /// The text at the pointer.
+  var text: String?
+
+  var outcome: String { word.map { "\(method): \($0)" } ?? method }
+  var fullDetail: String { text.map { "\(detail) text=\($0)" } ?? detail }
+
+  /// A line for a bug report. What was on screen is only included when asked for.
+  func line(includingText: Bool) -> String {
+    let result = includingText ? outcome : method
+    return
+      "\(date.formatted(.iso8601)) \(app) (\(Int(point.x)), \(Int(point.y))) \(result) \(Int(milliseconds)) ms \(includingText ? fullDetail : detail)"
+  }
 }
 
 /// Connects the trigger, capture, lookup and popup.
@@ -42,7 +57,7 @@ final class HoverController {
   private static let popupPadding: CGFloat = 8
   private static let recordLimit = 50
 
-  private(set) var records: [HoverRecord] = []
+  var records: [HoverRecord] = []
   @ObservationIgnored var settings = Settings()
 
   @ObservationIgnored private let popup: PopupPresenting
@@ -75,6 +90,8 @@ final class HoverController {
     }
   }
 
+  func clearRecords() { records = [] }
+
   func dismiss() {
     task?.cancel()
     task = nil
@@ -97,14 +114,15 @@ final class HoverController {
 
   private func hover(at point: CGPoint) async {
     let clock = ContinuousClock.now
-    func record(_ outcome: String, _ detail: String) {
+    func record(_ method: String, _ detail: String, word: String? = nil, text: String? = nil) {
       let elapsed = clock.duration(to: .now) / .milliseconds(1)
       let app = NSWorkspace.shared.frontmostApplication?.localizedName ?? "?"
       // Only how the text was read. The word itself is private and stays in memory.
-      let method = outcome.prefix { $0 != ":" }
       log.info("\(method, privacy: .public) in \(elapsed, format: .fixed(precision: 1)) ms")
       records.append(
-        HoverRecord(point: point, app: app, outcome: outcome, detail: detail, milliseconds: elapsed))
+        HoverRecord(
+          point: point, app: app, method: method, detail: detail, milliseconds: elapsed, word: word,
+          text: text))
       if records.count > Self.recordLimit { records.removeFirst() }
     }
 
@@ -119,10 +137,11 @@ final class HoverController {
         let result = try await lookUp(capture, settings.scanLength)
         if Task.isCancelled { return }
         guard let best = result.matches.first else {
-          record("\(capture.strategy.rawValue): no match", capture.detail)
+          record("\(capture.strategy.rawValue), no match", capture.detail, text: capture.preview)
           return hidePopup()
         }
-        record("\(capture.strategy.rawValue): \(best.expression)", capture.detail)
+        record(
+          capture.strategy.rawValue, capture.detail, word: best.expression, text: capture.preview)
         await show(result, for: capture, at: point)
       } catch {
         record("lookup-failed", error.localizedDescription)

@@ -66,8 +66,8 @@ struct SetupView: View {
     return Section {
       step(
         "2. Screen Recording", isDone: isGranted,
-        "Lets Yomitom read text in images, PDFs, subtitles and games, where apps don’t expose it. The picture is read on your Mac and never saved. Everything else works without this."
-      )
+        "Lets Yomitom read text in images, PDFs, subtitles and games, where apps don’t expose it. The picture is read on your Mac and never saved. Everything else works without this.",
+        pending: "Optional", isOptional: true)
       if !isGranted {
         HStack {
           Button("Grant Access") { model.permissions.request(.screenRecording) }
@@ -84,19 +84,22 @@ struct SetupView: View {
 
   private var dictionaries: some View {
     let count = model.library.dictionaries.count
+    let canLookUp = model.library.canLookUp
     return Section {
       step(
-        "3. Dictionaries", isDone: count > 0,
-        count > 0
+        "3. Dictionaries", isDone: canLookUp,
+        canLookUp
           ? "\(count) installed. Add, reorder or remove them in Settings."
-          : "Yomitom needs at least one Yomitan format 3 dictionary, such as Jitendex. Yomitom can download the ones Yomitan recommends.",
-        pending: "None yet")
+          : count > 0
+            ? "No installed dictionary with definitions is turned on. Pitch accent and frequency dictionaries only add to one. Get Jitendex, or turn yours on in Settings."
+            : "Yomitom needs at least one Yomitan format 3 dictionary, such as Jitendex. Yomitom can download the ones Yomitan recommends.",
+        pending: count > 0 ? "No definitions" : "None yet")
       if model.library.activity != nil || model.library.notice != nil {
         LibraryStatus(library: model.library)
       }
       if !model.library.isBusy {
         HStack {
-          if count == 0 {
+          if !canLookUp {
             Button("Get Recommended Dictionaries…") { showsRecommended = true }
               .buttonStyle(.borderedProminent)
           } else {
@@ -109,13 +112,14 @@ struct SetupView: View {
   }
 
   private func step(
-    _ title: String, isDone: Bool, _ explanation: String, pending: String = "Needed"
+    _ title: String, isDone: Bool, _ explanation: String, pending: String = "Needed",
+    isOptional: Bool = false
   ) -> some View {
     VStack(alignment: .leading, spacing: 6) {
       HStack {
         Text(title).font(.headline)
         Spacer()
-        StatusBadge(isGranted: isDone, text: isDone ? "Ready" : pending)
+        StatusBadge(isGranted: isDone, text: isDone ? "Ready" : pending, isOptional: isOptional)
       }
       Text(explanation).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
     }

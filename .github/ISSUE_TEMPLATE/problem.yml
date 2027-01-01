@@ -1,0 +1,35 @@
+name: Report a problem
+description: A wrong word, no popup, or anything else that isn't right
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Everyone can read this report. Please leave private text out of it, also in screenshots.
+        [Known issues](https://github.com/lertad/yomitom/blob/main/docs/KNOWN-ISSUES.md) lists the limits we know about.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: Where were you pointing?
+      placeholder: Safari, a menu in Finder, a PDF in Preview…
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Yomitom's is in About Yomitom, macOS's in About This Mac.
+      placeholder: Yomitom 2.0.1, macOS 15.3
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: |
+        Hover the same place again, then choose Debug Window… → Recent Hovers → Copy Log.
+        It leaves out the text you pointed at, but it does name the apps you used.
+      render: text

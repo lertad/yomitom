@@ -2,6 +2,16 @@
 
 Newest first. Each says why, and when to look at it again.
 
+## 2027-01-01 · After an outside review
+
+**Copy Log leaves out what was on screen.** Bug reports are public, and a warning in the README isn't enough. Text is only copied for rows someone selects. Alternative rejected: an extra warning dialog, as selecting rows is already deliberate.
+
+**Setup needs an enabled dictionary with words.** Pitch accent and frequency lists show nothing on their own, yet counted as ready.
+
+**An older release may replace a newer one without a warning.** Only importing a zip by hand can do it, and then it is probably meant. *Revisit* if it surprises someone.
+
+**No automated checks on GitHub, security policy or changelog yet.** They pay off with contributors and releases. *Revisit* at the first pull request or packaged release.
+
 ## 2027-01-01 · Open source
 
 **GPL-3.0-or-later for the whole app.** The inflection rules are modelled on Yomitan's, which has this licence, and there is no plan to sell Yomitom. Alternative rejected: rewriting the rules from a grammar reference to be free to choose another licence. *Revisit* only for a closed or App Store version.
@@ -38,7 +48,7 @@ Yomitom was first an Electron app, called the first version here.
 
 **Only the popup is excluded from OCR**, by window number. The first version excluded whole processes and once missed. It also means Yomitom's own windows can be looked up.
 
-**Mouse and key events are received only while the trigger is held.** Saves power, and ordinary typing is never seen.
+**Mouse and key events are received only while the trigger is held**, also in the fallback without event taps. Saves power, and ordinary typing is never seen.
 
 **Permission problems appear in the menu bar icon and menu**, not as notifications, which would need a third permission.
 

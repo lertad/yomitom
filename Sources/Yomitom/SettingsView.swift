@@ -78,7 +78,8 @@ struct SettingsView: View {
         LabeledContent {
           HStack(spacing: 12) {
             StatusBadge(isGranted: model.permissions.accessibility, text: "Accessibility")
-            StatusBadge(isGranted: model.permissions.screenRecording, text: "Screen Recording")
+            StatusBadge(
+              isGranted: model.permissions.screenRecording, text: "Screen Recording", isOptional: true)
             Button("Permissions…", action: openSetup)
           }
         } label: {
