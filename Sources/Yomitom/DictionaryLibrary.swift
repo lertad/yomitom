@@ -119,7 +119,7 @@ final class DictionaryLibrary {
           }
           defer { try? FileManager.default.removeItem(at: file) }
           try Task.checkCancellation()
-          results.imported.append(try await importFile(file))
+          results.imported.append(try await importFile(file, downloadedFrom: next.download))
         } catch {
           // Cancelling stops the ones that are waiting, too.
           if Task.isCancelled { break }
@@ -142,11 +142,11 @@ final class DictionaryLibrary {
   }
 
   /// Returns a description of what was imported.
-  private func importFile(_ url: URL) async throws -> String {
+  private func importFile(_ url: URL, downloadedFrom: URL? = nil) async throws -> String {
     activity = .importing(nil)
     defer { reload() }
     let summary = try await Task.detached { [store] in
-      try store.importDictionary(from: url) { progress in
+      try store.importDictionary(from: url, downloadedFrom: downloadedFrom) { progress in
         Task { @MainActor in
           if case .importing = self.activity { self.activity = .importing(progress) }
         }

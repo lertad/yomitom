@@ -9,6 +9,22 @@ public struct DictionaryInfo: Identifiable, Equatable, Sendable {
   public let termCount: Int
   public let metaCount: Int
   public let importedAt: Date?
+  /// Nil for imports made before credits were saved.
+  public let credits: DictionaryCredits?
+
+  /// Some dictionaries carry their release date in the title: "Jitendex.org [2026-11-23]".
+  public static func titleWithoutDate(_ title: String) -> String {
+    title.replacing(/\s*\[\d{4}-\d{2}-\d{2}\]$/, with: "")
+  }
+}
+
+/// Archive fields are untrusted plain text. Only the caller supplies the actual download location.
+public struct DictionaryCredits: Codable, Equatable, Sendable {
+  public let author: String?
+  public let source: String?
+  public let licence: String?
+  public let attribution: String?
+  public let downloadedFrom: URL?
 }
 
 public struct ImportProgress: Equatable, Sendable {

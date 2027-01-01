@@ -22,6 +22,51 @@ struct DictionaryStoreTests {
     #expect(info.importedAt != nil)
   }
 
+  @Test func creditsSurviveReopeningAndFollowTheInstalledEdition() throws {
+    let zip = try workspace.zip([
+      "index.json": #"""
+      {"title":"Words","format":3,"author":"著者","url":"file:///untrusted",
+       "license":"Example licence","attribution":"<b>Credit</b>\nSecond line",
+       "downloadedFrom":"https://example.com"}
+      """#,
+      "term_bank_1.json": "[\(term("猫"))]",
+    ])
+    _ = try workspace.store.importDictionary(from: zip)
+    let store = try DictionaryStore(url: workspace.store.url)
+    let credits = try #require(try store.dictionaries().first?.credits)
+    #expect(credits.author == "著者" && credits.source == "file:///untrusted")
+    #expect(credits.attribution == "<b>Credit</b>\nSecond line")
+    #expect(credits.licence == "Example licence" && credits.downloadedFrom == nil)
+
+    let empty = try workspace.dictionary("Words", terms: ["[]"])
+    #expect(throws: YomitomError.self) { try store.importDictionary(from: empty) }
+    #expect(try store.dictionaries().first?.credits == credits)
+    try workspace.install("Words", meta: [#"["猫", "freq", 1]"#])
+    let updated = try #require(try store.dictionaries().first?.credits)
+    #expect(updated.author == nil && updated.attribution == nil && updated.licence == nil)
+  }
+
+  @Test func existingVersionTwoDatabaseKeepsRowsAndCanRecoverCredits() throws {
+    try workspace.install("Words", terms: [term("猫")])
+    try workspace.install("Other", terms: [term("犬")])
+    try workspace.store.setEnabled(false, dictionaryID: workspace.store.dictionaries()[1].id)
+    try workspace.store.write { try $0.execute("ALTER TABLE dictionaries DROP COLUMN credits") }
+    let upgraded = try DictionaryStore(url: workspace.store.url)
+    let rows = try upgraded.dictionaries()
+    #expect(rows.map(\.title) == ["Words", "Other"])
+    #expect(rows.allSatisfy { $0.credits == nil })
+    #expect(!rows[1].isEnabled)
+    #expect(try upgraded.lookup("猫", at: 0).matches.count == 1)
+    let zip = try workspace.zip([
+      "index.json": #"{"title":"Other","format":3,"licence":"Updated","author":false}"#,
+      "term_bank_1.json": "[\(term("犬"))]",
+    ])
+    _ = try upgraded.importDictionary(from: zip)
+    let reopened = try DictionaryStore(url: workspace.store.url)
+    let other = try reopened.dictionaries()[1]
+    #expect(!other.isEnabled && other.credits?.licence == "Updated" && other.credits?.author == nil)
+  }
+
   @Test func glossaryKeepsItsKeyOrder() throws {
     // `border` after `borderColor` would reset the colour.
     let gloss =

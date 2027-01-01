@@ -2,75 +2,93 @@ import Foundation
 import SwiftUI
 import YomitomCore
 
-/// The Japanese dictionaries that Yomitan recommends and Yomitom can show.
-///
-/// Follows Yomitan's recommended-dictionaries.json and https://yomitan.wiki/dictionaries/.
-/// Left out: KANJIDIC, as single-kanji entries aren't supported, and Jiten, as its server
-/// refuses downloads from apps.
+/// Independently maintained downloads reviewed for source and licence. No files are bundled.
 struct RecommendedDictionary: Identifiable, Equatable, Sendable {
-  enum Kind: String, CaseIterable {
+  enum Kind: String {
     case words = "Words"
     case names = "Names"
-    case frequency = "Frequency"
+    case pitch = "Pitch accent"
   }
 
   let name: String
   let kind: Kind
   let summary: String
+  let credit: String
+  let terms: URL
   let size: String
   let homepage: URL
   let download: URL
-  /// Start of the title inside the file, which can go on with a date.
-  let titlePrefix: String
   /// Whether new releases keep coming out.
   let isMaintained: Bool
 
   var id: String { name }
 
   func installed(in dictionaries: [DictionaryInfo]) -> DictionaryInfo? {
-    dictionaries.first { $0.title.hasPrefix(titlePrefix) }
+    dictionaries.first { dictionary in
+      let title = DictionaryInfo.titleWithoutDate(dictionary.title)
+      return title == name || (kind == .words && title == "Jitendex.org")
+    }
   }
 
-  static let guide = URL(string: "https://yomitan.wiki/dictionaries/#japanese")!
+  static let shareAlike = URL(string: "https://creativecommons.org/licenses/by-sa/4.0/")!
+  static let examples = URL(string: "https://creativecommons.org/licenses/by/2.0/fr/")!
+
+  /// A manually imported zip can have any title. Only attach our licence links
+  /// to downloads that came from the corresponding catalogue URL.
+  static func download(for dictionary: DictionaryInfo) -> Self? {
+    all.first { $0.download == dictionary.credits?.downloadedFrom }
+  }
 
   static let all = [
     RecommendedDictionary(
       name: "Jitendex", kind: .words,
       summary: "Japanese–English, with example sentences and usage notes. Start with this one.",
+      credit: "Stephen Kraus · JMdict by EDRDG · Examples from Tatoeba",
+      terms: URL(string: "https://jitendex.org/pages/legal.html")!,
       size: "39 MB", homepage: URL(string: "https://jitendex.org")!,
       download: URL(
         string:
           "https://github.com/stephenmk/stephenmk.github.io/releases/latest/download/jitendex-yomitan.zip")!,
-      titlePrefix: "Jitendex", isMaintained: true),
+      isMaintained: true),
     RecommendedDictionary(
       name: "JMnedict", kind: .names,
       summary: "Readings of people, places, organisations and other proper names.",
+      credit: "EDRDG · Yomitan edition by yomidevs",
+      terms: URL(string: "https://www.edrdg.org/edrdg/licence.html")!,
       size: "11 MB",
       homepage: URL(string: "https://github.com/yomidevs/jmdict-yomitan#jmnedict-for-yomitan")!,
       download: URL(
         string: "https://github.com/yomidevs/jmdict-yomitan/releases/latest/download/JMnedict.zip")!,
-      titlePrefix: "JMnedict", isMaintained: true),
+      isMaintained: true),
     RecommendedDictionary(
-      name: "BCCWJ", kind: .frequency,
-      summary: "How common a word is in books, magazines, newspapers and blogs.",
-      size: "19 MB",
-      homepage: URL(string: "https://github.com/Kuuuube/yomitan-dictionaries#bccwj-suw-luw-combined")!,
+      name: "Kanjium Pitch Accents", kind: .pitch,
+      summary: "Adds pitch patterns to definitions. Install a word dictionary first.",
+      credit: "Pitch notation by Uros Ozvatic · Converted by toasted-nutbread",
+      terms: URL(string: "https://github.com/mifunetoshiro/kanjium#readme")!,
+      size: "1 MB",
+      homepage: URL(string: "https://github.com/toasted-nutbread/yomichan-pitch-accent-dictionary")!,
       download: URL(
-        string:
-          "https://github.com/Kuuuube/yomitan-dictionaries/releases/download/yomitan-permalink/BCCWJ_SUW_LUW_combined.zip"
-      )!,
-      titlePrefix: "BCCWJ", isMaintained: false),
-    RecommendedDictionary(
-      name: "JPDB", kind: .frequency,
-      summary: "How common a word is in anime, dramas, novels and games.",
-      size: "6 MB",
-      homepage: URL(string: "https://github.com/Kuuuube/yomitan-dictionaries#jpdb-v22-frequency")!,
-      download: URL(
-        string:
-          "https://github.com/Kuuuube/yomitan-dictionaries/releases/download/yomitan-permalink/JPDB_v2.2_Frequency_Kana.zip"
-      )!,
-      titlePrefix: "JPDB", isMaintained: false),
+        string: "https://github.com/yomidevs/yomitan/raw/dictionaries/kanjium_pitch_accents.zip")!,
+      isMaintained: false),
   ]
+}
+
+struct DictionarySourceLinks: View {
+  let dictionary: RecommendedDictionary
+
+  var body: some View {
+    HStack(spacing: 10) {
+      Link("Source", destination: dictionary.homepage)
+        .accessibilityLabel("Source for \(dictionary.name)")
+      Link("CC BY-SA 4.0", destination: RecommendedDictionary.shareAlike)
+      if dictionary.kind == .words {
+        Link("Examples · CC BY 2.0 FR", destination: RecommendedDictionary.examples)
+      }
+      Link("Terms", destination: dictionary.terms)
+        .accessibilityLabel("Terms for \(dictionary.name)")
+    }
+    .font(.caption)
+  }
 }
 
 /// Downloads to a temporary file, which the caller removes. Nothing but the request for the
@@ -115,19 +133,16 @@ struct RecommendedDictionariesView: View {
 
   var body: some View {
     VStack(spacing: 0) {
+      VStack(alignment: .leading, spacing: 5) {
+        Text("Recommended Dictionaries").font(.title2.bold())
+        Text("Each dictionary is maintained independently and has its own licence.")
+          .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .padding(.horizontal, 20).padding(.vertical, 14)
       Form {
-        ForEach(RecommendedDictionary.Kind.allCases, id: \.self) { kind in
-          Section {
-            ForEach(RecommendedDictionary.all.filter { $0.kind == kind }) { row($0) }
-          } header: {
-            VStack(alignment: .leading, spacing: 14) {
-              if kind == .words {
-                Text("Yomitan’s recommendations for Japanese. Yomitom downloads and installs them for you.")
-                  .font(.body).fontWeight(.regular).fixedSize(horizontal: false, vertical: true)
-              }
-              Text(kind.rawValue)
-            }
-          }
+        ForEach(RecommendedDictionary.all) { dictionary in
+          Section(dictionary.kind.rawValue) { row(dictionary) }
         }
       }
       .formStyle(.grouped)
@@ -139,8 +154,16 @@ struct RecommendedDictionariesView: View {
           .padding([.horizontal, .top], 16)
       }
       HStack {
-        Link("More on Yomitan’s dictionary page", destination: RecommendedDictionary.guide)
-          .help("Download a Japanese dictionary there, then use Import Dictionary…")
+        Menu("EDRDG Documents") {
+          ForEach(["Licence", "JMdict", "JMnedict"], id: \.self) { name in
+            Button(name) {
+              NSWorkspace.shared.open(Resources.url("EDRDG/\(name).txt"))
+            }
+          }
+        }
+        .fixedSize()
+        Text("Use Get Latest regularly for Jitendex and JMnedict.")
+          .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         Spacer()
         Button("Done", action: done).keyboardShortcut(.defaultAction)
       }
@@ -151,30 +174,29 @@ struct RecommendedDictionariesView: View {
 
   private func row(_ dictionary: RecommendedDictionary) -> some View {
     let installed = dictionary.installed(in: library.dictionaries)
+    let action = installed == nil ? "Download" : dictionary.isMaintained ? "Get Latest" : "Download Again"
     return LabeledContent {
       if library.downloads.first == dictionary {
         ProgressView().controlSize(.small)
       } else if library.downloads.contains(dictionary) {
         Text("Waiting…").foregroundStyle(.secondary)
-      } else if installed == nil || dictionary.isMaintained {
-        Button(installed == nil ? "Download" : "Get Latest") { library.download(dictionary) }
+      } else if installed?.credits == nil || dictionary.isMaintained {
+        Button(action) { library.download(dictionary) }
           .disabled(!library.canDownload)
-          .accessibilityLabel("\(installed == nil ? "Download" : "Get latest") \(dictionary.name)")
+          .accessibilityLabel("\(action) \(dictionary.name)")
       } else {
         StatusBadge(isGranted: true, text: "Installed")
       }
     } label: {
       VStack(alignment: .leading, spacing: 2) {
-        HStack(spacing: 6) {
-          Text(dictionary.name)
-          Link("About", destination: dictionary.homepage).font(.caption)
-            .accessibilityLabel("About \(dictionary.name)")
-        }
+        Text(dictionary.name).fontWeight(.medium)
         Group {
           Text(dictionary.summary)
+          Text(dictionary.credit)
           Text(installed.map { "Installed: \($0.title)" } ?? "\(dictionary.size) download")
         }
         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        DictionarySourceLinks(dictionary: dictionary).padding(.top, 3)
       }
     }
   }

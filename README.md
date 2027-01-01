@@ -4,12 +4,12 @@
 
 Hold <kbd>⌥ Option</kbd> and hover over Japanese text anywhere on your Mac to see its reading, pitch accent, frequency and definition.
 
-<img src="assets/popup.png" width="420" alt="The popup for 食べる, with its reading, pitch accent, frequency and meanings">
+<img src="assets/popup.png" width="420" alt="Illustrative popup for 食べる with its reading, pitch accent, frequency and a sample sentence">
 
 - **Works across apps:** browsers, Finder, menus, Notes, chat apps and more.
 - **Reads pictures too:** images, PDFs, subtitles and games, using the text recognition built into macOS.
 - **Understands inflection:** 食べさせられたくなかった finds 食べる.
-- **Uses [Yomitan](https://yomitan.wiki/dictionaries/#japanese) dictionaries** (format 3), and can download the recommended ones for you.
+- **Uses [Yomitan format 3 dictionaries](#dictionaries).** Choose which ones to download or import your own.
 - **Private:** what you read never leaves your Mac. The app goes online only when you ask it to download a dictionary.
 
 ## Why I made this
@@ -46,20 +46,19 @@ If macOS shows access as granted but Yomitom disagrees, remove Yomitom from the 
 
 ### Dictionaries
 
-Yomitom comes without dictionaries. As in Yomitan, choose **Get Recommended Dictionaries…** in Setup or Settings and click **Download** beside the ones you want:
+Yomitom comes without dictionaries. Choose **Get Recommended Dictionaries…** in Setup or **Get Recommended…** in Settings. Each dictionary is maintained independently and has its own licence. Click **Download** to install one from its external source.
 
 | Dictionary | What it adds |
 |---|---|
-| [Jitendex](https://jitendex.org) | Japanese–English definitions. Start with this one. |
+| [Jitendex](https://jitendex.org) | Japanese–English definitions and examples. Start here. |
 | [JMnedict](https://github.com/yomidevs/jmdict-yomitan#jmnedict-for-yomitan) | Names of people, places and organisations |
-| [BCCWJ](https://github.com/Kuuuube/yomitan-dictionaries#bccwj-suw-luw-combined) | How common a word is in written Japanese |
-| [JPDB](https://github.com/Kuuuube/yomitan-dictionaries#jpdb-v22-frequency) | How common a word is in anime, dramas, novels and games |
+| [Kanjium Pitch Accents](https://github.com/mifunetoshiro/kanjium) | Pitch patterns alongside definitions |
 
-None of these has pitch accent. For that, download [Kanjium Pitch Accents](https://github.com/yomidevs/yomitan/raw/dictionaries/kanjium_pitch_accents.zip) (from [Kanjium](https://github.com/mifunetoshiro/kanjium), CC BY-SA 4.0) and choose **Import…** in Settings. Pitch accent and frequency dictionaries add to a definition, so they need one like Jitendex beside them.
+Use **Get Latest** regularly for Jitendex and JMnedict. It replaces the installed edition and keeps its position and on/off setting. There are no automatic update checks.
 
-**Get Latest** replaces an installed Jitendex or JMnedict with the newest release and keeps its place in the order.
+For another dictionary, including a frequency list, choose **Import…** in Settings and select a Yomitan format 3 zip you have permission to use. Leave it zipped. Pitch accent and frequency lists need an enabled word dictionary. Kanji-only dictionaries such as KANJIDIC aren't supported yet.
 
-The list follows [Yomitan's dictionary page](https://yomitan.wiki/dictionaries/#japanese), which explains more options. To use another dictionary, download its zip, don't unpack it, and choose **Import…** in Settings. Kanji-only dictionaries such as KANJIDIC aren't supported yet. Each dictionary has its own licence.
+Click the **ⓘ** beside an installed dictionary in Settings to see the credits its index supplies. If you installed it before credits were saved, download it again or re-import the original zip to recover them. Check the publisher's terms before sharing a file.
 
 ## Use
 
@@ -107,4 +106,12 @@ Test in the installed app, not with `swift run Yomitom`: macOS ties permissions 
 Copyright © 2027 Lertad Supadhiloke. Yomitom is free software under the [GNU General Public License](LICENSE), version 3 or, at your option, any later version. It comes with no warranty.
 
 - The word inflection rules are modelled on [Yomitan](https://github.com/yomidevs/yomitan)'s, © Yomitan Authors, GPL-3.0-or-later. Yomitan continues Yomichan, and its dictionary format is what Yomitom reads. Yomitom is a separate project and isn't affiliated with either.
-- The entry pictured above is from [Jitendex](https://jitendex.org) by Stephen Kraus, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Its pitch accent is from [Kanjium](https://github.com/mifunetoshiro/kanjium), CC BY-SA 4.0.
+- The popup above uses an original demonstration entry with an illustrative frequency rank.
+
+### Dictionary credits
+
+The recommended dictionaries are available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), with separate terms for some underlying material. Other imports have their own terms.
+
+- [Jitendex](https://jitendex.org/pages/legal.html) by Stephen Kraus uses JMdict. Its [Tatoeba](https://tatoeba.org/) examples are under [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/).
+- Yomitom can use [JMdict](https://www.edrdg.org/wiki/JMdict-EDICT_Dictionary_Project.html) via Jitendex and [JMnedict](https://www.edrdg.org/enamdict/enamdict_doc.html) via [yomidevs](https://github.com/yomidevs/jmdict-yomitan#license). The files and documentation are © James William Breen and the Electronic Dictionary Research and Development Group. See the [EDRDG licence](https://www.edrdg.org/edrdg/licence.html). The app includes [plain-text copies of the licence and documentation](Resources/EDRDG) under **Get Recommended… → EDRDG Documents**.
+- Uros Ozvatic provided the pitch accent notation through [Kanjium](https://github.com/mifunetoshiro/kanjium). [toasted-nutbread](https://github.com/toasted-nutbread/yomichan-pitch-accent-dictionary) converted it for Yomichan.

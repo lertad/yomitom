@@ -71,6 +71,11 @@
         try await save(
           RecommendedDictionariesView(library: downloading.library, done: {}), "recommended-busy",
           size: CGSize(width: 540, height: 640))
+        if let dictionary = ready.library.dictionaries.first {
+          try await save(
+            DictionaryCreditsView(dictionary: dictionary, done: {}), "dictionary-credits",
+            size: CGSize(width: 500, height: 420))
+        }
         try await save(
           DebugView(model: ready, openSettings: {}, initialIndex: 5), "debug",
           size: CGSize(width: 900, height: 560))

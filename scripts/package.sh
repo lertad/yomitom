@@ -29,7 +29,7 @@ if ! log=$(xcrun actool Resources/AppIcon.icon --compile "$app/Contents/Resource
   echo "Could not build the icon. It needs Xcode 26 or later." >&2
   exit 1
 fi
-cp -R Resources/Web "$app/Contents/Resources/"
+cp -R Resources/Web Resources/EDRDG "$app/Contents/Resources/"
 # Local symbols carry build paths, which include the user name.
 strip -S -x "$app/Contents/MacOS/Yomitom"
 

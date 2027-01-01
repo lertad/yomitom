@@ -2,6 +2,15 @@
 
 Newest first. Each says why, and when to look at it again.
 
+## 2027-01-01 · Dictionary sources and credits
+
+**Review each recommended edition.** Offer Jitendex, JMnedict and Kanjium Pitch Accents on request. Keep the general format 3 importer and existing installs, including frequency lists. A listing by another project doesn't establish permission for a particular conversion. Revisit the two removed downloads if the rights holders clarify permission.
+
+- BCCWJ's [manual, section 6](https://clrd.ninjal.ac.jp/bccwj/data-files/frequency-list/BCCWJ_frequencylist_manual_ver1_0b.pdf#page=7) disallows redistribution. The [short](https://repository.ninjal.ac.jp/records/3234) and [long](https://repository.ninjal.ac.jp/records/3228) word lists carry a noncommercial, no-derivatives licence. Permission for the combined edition is unclear.
+- The JPDB list was described as scraped. [JPDB's terms](https://www.jpdb.io/terms-of-use) prohibit scraping. We couldn't verify separate permission.
+
+**Keep credits with their edition.** A nullable JSON column extends schema 2 without breaking older readers or rewriting existing entries. A missing column is added in a transaction. Old imports have no saved notices until re-imported. The app records the requested URL for its own downloads. A title alone never confers a licence. Show zip metadata as plain text, and only use app-defined links. Keep the [EDRDG documents](../Resources/EDRDG) available offline and advise regular manual updates.
+
 ## 2027-01-01 · After an outside review
 
 **Copy Log leaves out what was on screen.** Bug reports are public, and a warning in the README isn't enough. Text is only copied for rows someone selects. Alternative rejected: an extra warning dialog, as selecting rows is already deliberate.
@@ -18,7 +27,7 @@ Newest first. Each says why, and when to look at it again.
 
 **Source code first, no download.** Notarized downloads need a paid Apple developer membership and bring support and updates. *Revisit* if people ask for one.
 
-**Dictionaries are downloaded on request, as in Yomitan.** The list is Yomitan's Japanese recommendations, built into the app rather than fetched, so the app goes online only when someone clicks Download. Requests go straight to the publishers' addresses, without cookies. Left out: KANJIDIC (not supported) and Jiten (its server refuses downloads from apps). *Revisit* when Yomitan's list changes.
+**Downloads are opt-in.** A built-in list keeps startup offline. Only the selected file is fetched from its external host. The initial selection followed Yomitan's list. The dictionary source review above supersedes that selection.
 
 **A dictionary whose title differs only by its date replaces the older release**, also when imported by hand. Jitendex and JMnedict put the date in the title, so updates would otherwise pile up.
 

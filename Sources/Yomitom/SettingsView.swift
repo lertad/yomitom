@@ -131,6 +131,7 @@ private struct SliderRow: View {
 
 private struct DictionariesSection: View {
   let library: DictionaryLibrary
+  @State private var showingCredits: DictionaryInfo?
   @State private var pendingDelete: DictionaryInfo?
   @State private var showsRecommended = false
 
@@ -158,6 +159,9 @@ private struct DictionariesSection: View {
     .sheet(isPresented: $showsRecommended) {
       RecommendedDictionariesView(library: library) { showsRecommended = false }
     }
+    .sheet(item: $showingCredits) { dictionary in
+      DictionaryCreditsView(dictionary: dictionary) { showingCredits = nil }
+    }
     .confirmationDialog(
       "Delete “\(pendingDelete?.title ?? "")”?",
       isPresented: Binding {
@@ -180,6 +184,9 @@ private struct DictionariesSection: View {
       RowLabel(dictionary.title, summary(of: dictionary)).lineLimit(1)
       Spacer()
       Group {
+        Button("Dictionary Credits", systemImage: "info.circle") { showingCredits = dictionary }
+          .help("Dictionary Credits")
+          .accessibilityLabel("Credits for \(dictionary.title)")
         Button("Move Up", systemImage: "arrow.up") { library.move(dictionary, by: -1) }
           .disabled(isFirst)
         Button("Move Down", systemImage: "arrow.down") { library.move(dictionary, by: 1) }

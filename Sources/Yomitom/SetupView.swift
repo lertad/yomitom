@@ -92,7 +92,7 @@ struct SetupView: View {
           ? "\(count) installed. Add, reorder or remove them in Settings."
           : count > 0
             ? "No installed dictionary with definitions is turned on. Pitch accent and frequency dictionaries only add to one. Get Jitendex, or turn yours on in Settings."
-            : "Yomitom needs at least one Yomitan format 3 dictionary, such as Jitendex. Yomitom can download the ones Yomitan recommends.",
+            : "Download Jitendex for Japanese–English definitions or import your own Yomitan format 3 dictionary.",
         pending: count > 0 ? "No definitions" : "None yet")
       if model.library.activity != nil || model.library.notice != nil {
         LibraryStatus(library: model.library)

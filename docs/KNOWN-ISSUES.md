@@ -2,6 +2,7 @@
 
 ## Limits
 
+- **Older installs lack saved credits.** Download the dictionary again or re-import its zip. Some publishers supply no licence or attribution in the index.
 - **Vertical text** is not supported by either capture method.
 - **Images inside entries** show as `[title]`. It affects 597 Jitendex entries. The importer would have to keep the image files.
 - **Kanji-only dictionaries** such as KANJIDIC can't be imported.

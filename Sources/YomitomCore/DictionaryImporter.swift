@@ -7,10 +7,11 @@ extension DictionaryStore {
   /// dictionary with the same title, or another release of it, in one step. A failed or
   /// empty import leaves the existing dictionary alone.
   public func importDictionary(
-    from zip: URL, onProgress: @Sendable (ImportProgress) -> Void = { _ in }
+    from zip: URL, downloadedFrom: URL? = nil, onProgress: @Sendable (ImportProgress) -> Void = { _ in }
   ) throws -> ImportSummary {
     let archive = try ZipArchive(url: zip)
-    let index = try Self.readIndex(archive)
+    let index = try Self.readIndex(archive, downloadedFrom: downloadedFrom)
+    let credits = String(decoding: try JSONEncoder().encode(index.credits), as: UTF8.self)
     let termBanks = Self.banks(in: archive, kind: "term_bank")
     let metaBanks = Self.banks(in: archive, kind: "term_meta_bank")
     guard !termBanks.isEmpty || !metaBanks.isEmpty else {
@@ -25,9 +26,9 @@ extension DictionaryStore {
 
     let id = try write { database in
       try database.run(
-        "INSERT INTO dictionaries(title, revision, enabled, importing, imported_at) VALUES(?, ?, 0, 1, ?)",
+        "INSERT INTO dictionaries(title, revision, credits, enabled, importing, imported_at) VALUES(?, ?, ?, 0, 1, ?)",
         .text("importing-\(UUID().uuidString)"), index.revision.map { .text($0) } ?? .null,
-        .text(Date.now.formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true))))
+        .text(credits), .text(Date.now.formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true))))
       return try database.integer("SELECT last_insert_rowid()") ?? 0
     }
 
@@ -75,9 +76,10 @@ extension DictionaryStore {
   private struct Index {
     let title: String
     let revision: String?
+    let credits: DictionaryCredits
   }
 
-  private static func readIndex(_ archive: ZipArchive) throws -> Index {
+  private static func readIndex(_ archive: ZipArchive, downloadedFrom: URL?) throws -> Index {
     guard let entry = archive.entries.first(where: { $0.name.split(separator: "/").last == "index.json" })
     else { throw YomitomError.notADictionary("This is not a Yomitan dictionary: index.json is missing.") }
     guard
@@ -90,7 +92,15 @@ extension DictionaryStore {
         "“\(title)” uses dictionary format \(format.map(String.init) ?? "unknown"). Only Yomitan format 3 is supported."
       )
     }
-    return Index(title: title, revision: json["revision"] as? String)
+    func field(_ key: String) -> String? {
+      guard let value = json[key] as? String, !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+      else { return nil }
+      return value
+    }
+    let credits = DictionaryCredits(
+      author: field("author"), source: field("url"), licence: field("license") ?? field("licence"),
+      attribution: field("attribution"), downloadedFrom: downloadedFrom)
+    return Index(title: title, revision: json["revision"] as? String, credits: credits)
   }
 
   private static func banks(in archive: ZipArchive, kind: String) -> [ZipArchive.Entry] {
@@ -162,11 +172,6 @@ extension DictionaryStore {
     return true
   }
 
-  /// Some dictionaries carry their release date in the title: "Jitendex.org [2026-11-23]".
-  private static func withoutDate(_ title: String) -> String {
-    title.replacing(/\s*\[\d{4}-\d{2}-\d{2}\]$/, with: "")
-  }
-
   /// Makes a finished import visible, inheriting the position and on/off state of the
   /// dictionary it replaces.
   private static func publish(
@@ -177,7 +182,7 @@ extension DictionaryStore {
     ) { (id: $0.int64(0), enabled: $0.int64(1), priority: $0.int64(2), title: $0.text(3)) }
     let old =
       others.first { $0.title == title }
-      ?? others.first { withoutDate($0.title) == withoutDate(title) }
+      ?? others.first { DictionaryInfo.titleWithoutDate($0.title) == DictionaryInfo.titleWithoutDate(title) }
     let next = try database.integer(
       "SELECT COALESCE(MAX(priority), -1) + 1 FROM dictionaries WHERE importing = 0")
     if let old { try deleteRows(database, dictionaryID: old.id) }

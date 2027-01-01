@@ -69,6 +69,7 @@ public final class DictionaryStore: Sendable {
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             title TEXT NOT NULL UNIQUE,
             revision TEXT,
+            credits TEXT,
             enabled INTEGER NOT NULL DEFAULT 1,
             priority INTEGER NOT NULL DEFAULT 0,
             term_count INTEGER NOT NULL DEFAULT 0,
@@ -102,6 +103,16 @@ public final class DictionaryStore: Sendable {
           PRAGMA user_version = 2;
           """)
       }
+    } else {
+      // A nullable extension to v2 keeps databases usable by older builds, which
+      // insert by column name. Existing rows stay untouched until re-import.
+      try database.transaction {
+        if try database.integer("SELECT 1 FROM pragma_table_info('dictionaries') WHERE name = 'credits'")
+          == nil
+        {
+          try database.execute("ALTER TABLE dictionaries ADD COLUMN credits TEXT")
+        }
+      }
     }
   }
 
@@ -124,7 +135,7 @@ public final class DictionaryStore: Sendable {
     try read { database in
       try database.rows(
         """
-        SELECT id, title, revision, enabled, priority, term_count, meta_count, imported_at
+        SELECT id, title, revision, enabled, priority, term_count, meta_count, imported_at, credits
         FROM dictionaries WHERE importing = 0 ORDER BY priority, id
         """
       ) { row in
@@ -134,6 +145,9 @@ public final class DictionaryStore: Sendable {
           metaCount: row.int(6),
           importedAt: row.optionalText(7).flatMap {
             try? Date.ISO8601FormatStyle(includingFractionalSeconds: true).parse($0)
+          },
+          credits: row.optionalText(8).flatMap {
+            try? JSONDecoder().decode(DictionaryCredits.self, from: Data($0.utf8))
           })
       }
     }

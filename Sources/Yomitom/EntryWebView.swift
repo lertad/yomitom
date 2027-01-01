@@ -98,15 +98,22 @@ final class EntryWebView: NSObject, WKNavigationDelegate {
 
 enum Resources {
   /// From the app bundle, or from the source tree when run with `swift run`.
-  static func text(_ path: String) -> String {
+  static func url(_ path: String) -> URL {
     var candidates = [Bundle.main.resourceURL?.appending(path: path)]
     #if DEBUG
       candidates.append(
         URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../Resources/\(path)"))
     #endif
     for case let url? in candidates {
-      if let text = try? String(contentsOf: url, encoding: .utf8) { return text }
+      if FileManager.default.isReadableFile(atPath: url.path) { return url }
     }
     fatalError("The app is damaged: \(path) is missing.")
+  }
+
+  static func text(_ path: String) -> String {
+    guard let text = try? String(contentsOf: url(path), encoding: .utf8) else {
+      fatalError("The app is damaged: \(path) is unreadable.")
+    }
+    return text
   }
 }

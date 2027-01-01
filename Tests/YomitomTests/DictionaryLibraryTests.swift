@@ -43,7 +43,8 @@ final class DictionaryLibraryTests {
     let library = try library { url, onProgress in
       onProgress(0.5)
       let file = try Self.zip(
-        url.absoluteString.contains("JMnedict") ? "JMnedict [2026-01-01]" : "Jitendex", in: folder)
+        url.absoluteString.contains("JMnedict") ? "JMnedict [2026-01-01]" : "Jitendex.org [2026-11-23]",
+        in: folder)
       files.append(file)
       return file
     }
@@ -52,8 +53,10 @@ final class DictionaryLibraryTests {
     library.download(names)
     #expect(library.downloads == [jitendex, names])
     await library.downloadTask?.value
-    #expect(library.dictionaries.map(\.title) == ["Jitendex", "JMnedict [2026-01-01]"])
+    #expect(library.dictionaries.map(\.title) == ["Jitendex.org [2026-11-23]", "JMnedict [2026-01-01]"])
+    #expect(jitendex.installed(in: library.dictionaries)?.title == "Jitendex.org [2026-11-23]")
     #expect(names.installed(in: library.dictionaries)?.title == "JMnedict [2026-01-01]")
+    #expect(library.dictionaries.map { RecommendedDictionary.download(for: $0) } == [jitendex, names])
     #expect(!library.isBusy && library.downloads.isEmpty && library.notice?.isError == false)
     #expect(files.values.count == 2)
     #expect(!files.values.contains { FileManager.default.fileExists(atPath: $0.path) })
@@ -89,24 +92,45 @@ final class DictionaryLibraryTests {
   @Test func onlyAnEnabledDictionaryWithWordsIsEnoughToLookUp() async throws {
     let folder = folder
     let library = try library { url, _ in
-      url.absoluteString.contains("BCCWJ")
+      url.absoluteString.contains("kanjium")
         ? try Self.zip(
-          "BCCWJ", in: folder, bank: "term_meta_bank_1.json", rows: #"[["猫", "freq", 1]]"#)
+          "Kanjium Pitch Accents", in: folder, bank: "term_meta_bank_1.json",
+          rows: #"[["猫", "pitch", {"reading":"ねこ","pitches":[{"position":1}]}]]"#)
         : try Self.zip("Jitendex", in: folder)
     }
     #expect(!library.canLookUp)
-    library.download(try #require(RecommendedDictionary.all.first { $0.name == "BCCWJ" }))
+    library.download(try #require(RecommendedDictionary.all.first { $0.kind == .pitch }))
     await library.downloadTask?.value
     #expect(library.dictionaries.count == 1 && !library.canLookUp)
     library.download(jitendex)
     await library.downloadTask?.value
     #expect(library.canLookUp)
+    #expect(try library.store.lookup("猫", at: 0).matches.first?.pitches.first?.positions == [1])
     library.setEnabled(false, library.dictionaries[1])
     #expect(!library.canLookUp)
   }
 
+  @Test func manualImportsDoNotInheritDownloadCreditsByTitle() throws {
+    let library = try library { _, _ in throw CancellationError() }
+    _ = try library.store.importDictionary(from: Self.zip("Jitendex", in: folder))
+    let imported = try #require(try library.store.dictionaries().first)
+    #expect(RecommendedDictionary.download(for: imported) == nil)
+    _ = try library.store.importDictionary(from: Self.zip("JMnedict Custom", in: folder))
+    #expect(try names.installed(in: library.store.dictionaries()) == nil)
+  }
+
+  @Test func offlineDocumentationIsAvailable() {
+    for name in ["Licence", "JMdict", "JMnedict"] {
+      let text = Resources.text("EDRDG/\(name).txt")
+      #expect(text.contains("https://www.edrdg.org/"))
+      #expect(text.contains("https://creativecommons.org/licenses/by-sa/4.0/"))
+    }
+  }
+
   @Test func recommendationsAreDownloadedSecurely() {
+    #expect(RecommendedDictionary.all.map(\.name) == ["Jitendex", "JMnedict", "Kanjium Pitch Accents"])
     for dictionary in RecommendedDictionary.all {
+      #expect(dictionary.terms.scheme == "https" && !dictionary.credit.isEmpty)
       #expect(dictionary.download.scheme == "https" && dictionary.homepage.scheme == "https")
     }
   }
@@ -125,7 +149,12 @@ final class DictionaryLibraryTests {
     await library.downloadTask?.value
     #expect(library.notice?.isError == false, "\(library.notice?.text ?? "")")
     for dictionary in RecommendedDictionary.all {
-      #expect(dictionary.installed(in: library.dictionaries) != nil, "\(dictionary.name)")
+      let installed = try #require(dictionary.installed(in: library.dictionaries), "\(dictionary.name)")
+      #expect(RecommendedDictionary.download(for: installed) == dictionary)
+      #expect(installed.credits?.attribution != nil)
+      if dictionary.kind == .pitch {
+        #expect(installed.metaCount > 0 && installed.termCount == 0)
+      }
     }
     #expect(progress.values.contains { $0 > 0.1 && $0 < 0.9 })
   }
