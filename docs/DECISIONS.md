@@ -8,6 +8,14 @@ Newest first. Each says why, and when to look at it again.
 
 **Source code first, no download.** Notarized downloads need a paid Apple developer membership and bring support and updates. *Revisit* if people ask for one.
 
+**Dictionaries are downloaded on request, as in Yomitan.** The list is Yomitan's Japanese recommendations, built into the app rather than fetched, so the app goes online only when someone clicks Download. Requests go straight to the publishers' addresses, without cookies. Left out: KANJIDIC (not supported) and Jiten (its server refuses downloads from apps). *Revisit* when Yomitan's list changes.
+
+**A dictionary whose title differs only by its date replaces the older release**, also when imported by hand. Jitendex and JMnedict put the date in the title, so updates would otherwise pile up.
+
+**The icon is a dog whose markings form a Y**, chosen by the author from four directions. It is original artwork in Apple's layered format. The menu bar keeps a plain ¥, because a one-colour shape works better there.
+
+**No lertad.me design system.** The author chose a standard Mac look.
+
 **Dictionaries are never bundled.** They have their own licences, and some don't allow it.
 
 **The import of data from the first version was removed** once the only person who had it had moved.

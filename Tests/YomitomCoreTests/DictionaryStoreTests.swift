@@ -44,6 +44,17 @@ struct DictionaryStoreTests {
     #expect(try workspace.rowCount("terms") == 3)
   }
 
+  @Test func aNewReleaseReplacesTheOldOne() throws {
+    try workspace.install("Words [2025-06-01]", terms: [term("猫", "ねこ")])
+    try workspace.install("Words (names) [2025-06-01]", terms: [term("犬", "いぬ")])
+    try workspace.store.setEnabled(false, dictionaryID: workspace.store.dictionaries()[0].id)
+    try workspace.install("Words [2026-11-23]", terms: [term("鳥", "とり")])
+    let all = try workspace.store.dictionaries()
+    #expect(all.map(\.title) == ["Words [2026-11-23]", "Words (names) [2025-06-01]"])
+    #expect(!all[0].isEnabled)
+    #expect(try workspace.rowCount("terms") == 2)
+  }
+
   @Test func aFailedImportLeavesTheOldDictionaryAlone() throws {
     try workspace.install("A", terms: [term("猫", "ねこ")])
     let broken = try workspace.zip([

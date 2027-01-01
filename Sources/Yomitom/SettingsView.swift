@@ -27,16 +27,18 @@ struct SettingsView: View {
               : "Held alone, so shortcuts still work")
         }
         .pickerStyle(.segmented)
-        Picker(selection: $store.current.captureMode) {
-          Text("Auto").tag(CaptureMode.auto)
-          Text("Accessibility").tag(CaptureMode.accessibility)
-          Text("OCR").tag(CaptureMode.ocr)
+        LabeledContent {
+          Picker("Capture mode", selection: $store.current.captureMode) {
+            Text("Auto").tag(CaptureMode.auto)
+            Text("Accessibility").tag(CaptureMode.accessibility)
+            Text("OCR").tag(CaptureMode.ocr)
+          }
+          .labelsHidden()
+          .pickerStyle(.radioGroup)
+          .horizontalRadioGroupLayout()
         } label: {
           RowLabel("Capture mode", "OCR reads pixels where apps don’t expose text")
         }
-        .pickerStyle(.radioGroup)
-        .horizontalRadioGroupLayout()
-        .frame(maxWidth: .infinity, alignment: .trailing)
         SliderRow(
           title: "Scan length", caption: "Characters scanned forward from the cursor",
           value: $store.current.scanLength, range: Settings.scanLengthRange, step: 1)
@@ -129,11 +131,15 @@ private struct SliderRow: View {
 private struct DictionariesSection: View {
   let library: DictionaryLibrary
   @State private var pendingDelete: DictionaryInfo?
+  @State private var showsRecommended = false
 
   var body: some View {
     Section {
       LabeledContent {
-        Button("Import Dictionary…") { library.chooseAndImport() }.disabled(library.isBusy)
+        HStack {
+          Button("Get Recommended…") { showsRecommended = true }
+          Button("Import…") { library.chooseAndImport() }.disabled(library.isBusy)
+        }
       } label: {
         RowLabel("Dictionaries", "Yomitan format 3 zip files, in order of preference")
       }
@@ -147,6 +153,9 @@ private struct DictionariesSection: View {
       let zips = urls.filter { $0.pathExtension.lowercased() == "zip" }
       library.importDictionaries(zips)
       return !zips.isEmpty
+    }
+    .sheet(isPresented: $showsRecommended) {
+      RecommendedDictionariesView(library: library) { showsRecommended = false }
     }
     .confirmationDialog(
       "Delete “\(pendingDelete?.title ?? "")”?",

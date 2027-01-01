@@ -7,6 +7,7 @@ struct SetupView: View {
   let openSettings: () -> Void
   let openDebug: () -> Void
   let done: () -> Void
+  @State private var showsRecommended = false
 
   var body: some View {
     VStack(spacing: 0) {
@@ -36,6 +37,9 @@ struct SetupView: View {
     }
     .frame(width: 560, height: 580)
     .onAppear { model.permissions.refresh() }
+    .sheet(isPresented: $showsRecommended) {
+      RecommendedDictionariesView(library: model.library) { showsRecommended = false }
+    }
   }
 
   private var accessibility: some View {
@@ -85,19 +89,20 @@ struct SetupView: View {
         "3. Dictionaries", isDone: count > 0,
         count > 0
           ? "\(count) installed. Add, reorder or remove them in Settings."
-          : "Yomitom needs at least one Yomitan format 3 dictionary, such as Jitendex.",
+          : "Yomitom needs at least one Yomitan format 3 dictionary, such as Jitendex. Yomitom can download the ones Yomitan recommends.",
         pending: "None yet")
       if model.library.activity != nil || model.library.notice != nil {
         LibraryStatus(library: model.library)
       }
       if !model.library.isBusy {
         HStack {
-          Button("Import Dictionary…") { model.library.chooseAndImport() }
           if count == 0 {
-            Spacer()
-            Link("Get Jitendex", destination: URL(string: "https://jitendex.org/pages/downloads.html")!)
-              .help("A free Japanese–English dictionary. Opens in your browser.")
+            Button("Get Recommended Dictionaries…") { showsRecommended = true }
+              .buttonStyle(.borderedProminent)
+          } else {
+            Button("Get Recommended Dictionaries…") { showsRecommended = true }
           }
+          Button("Import Dictionary…") { model.library.chooseAndImport() }
         }
       }
     }

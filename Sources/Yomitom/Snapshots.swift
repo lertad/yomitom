@@ -46,6 +46,9 @@
           title: "Jitendex.org [2025-06-01]", phase: .terms, banksDone: 61, banksTotal: 210,
           termCount: 121_480, metaCount: 0))
 
+      let downloading = model(store, granted: true)
+      downloading.library.activity = .downloading("Jitendex", 0.42)
+
       for (name, appearance) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
         NSApp.appearance = NSAppearance(named: appearance)
         func save(_ view: some View, _ title: String, size: CGSize) async throws {
@@ -62,6 +65,12 @@
         try await save(
           SetupView(model: ready, openSettings: {}, openDebug: {}, done: {}), "setup-done",
           size: CGSize(width: 560, height: 580))
+        try await save(
+          RecommendedDictionariesView(library: fresh.library, done: {}), "recommended",
+          size: CGSize(width: 540, height: 640))
+        try await save(
+          RecommendedDictionariesView(library: downloading.library, done: {}), "recommended-busy",
+          size: CGSize(width: 540, height: 640))
         try await save(
           DebugView(model: ready, openSettings: {}, initialIndex: 5), "debug",
           size: CGSize(width: 900, height: 560))

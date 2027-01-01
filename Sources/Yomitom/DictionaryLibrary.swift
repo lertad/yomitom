@@ -10,6 +10,7 @@ import YomitomCore
 @MainActor @Observable
 final class DictionaryLibrary {
   enum Activity: Equatable {
+    case downloading(String, Double)
     case importing(ImportProgress?)
     case deleting(String)
   }
@@ -23,8 +24,14 @@ final class DictionaryLibrary {
   var activity: Activity?
   var notice: Notice?
 
-  init(store: DictionaryStore) {
+  /// Recommended dictionaries being fetched, the current one first.
+  private(set) var downloads: [RecommendedDictionary] = []
+  @ObservationIgnored private(set) var downloadTask: Task<Void, Never>?
+  @ObservationIgnored private let fetch: DictionaryDownload.Fetch
+
+  init(store: DictionaryStore, fetch: @escaping DictionaryDownload.Fetch = DictionaryDownload.fetch) {
     self.store = store
+    self.fetch = fetch
     reload()
   }
 
@@ -74,29 +81,88 @@ final class DictionaryLibrary {
     notice = nil
     activity = .importing(nil)
     Task {
-      var imported: [String] = []
-      var failures: [String] = []
+      var results = Results()
       for url in urls {
-        activity = .importing(nil)
-        do {
-          let summary = try await Task.detached { [store] in
-            try store.importDictionary(from: url) { progress in
-              Task { @MainActor in self.activity = .importing(progress) }
-            }
-          }.value
-          imported.append("“\(summary.title)” (\(summary.termCount.formatted()) terms)")
-        } catch {
-          failures.append("\(url.lastPathComponent): \(error.localizedDescription)")
+        do { results.imported.append(try await importFile(url)) } catch {
+          results.failures.append("\(url.lastPathComponent): \(error.localizedDescription)")
         }
-        reload()
       }
-      // Lets progress already on its way arrive before the bar is removed.
-      await Task.yield()
-      activity = nil
-      notice =
-        failures.isEmpty
-        ? Notice(text: "Imported \(imported.formatted()).")
-        : Notice(text: "Import failed. \(failures.joined(separator: " "))", isError: true)
+      await finish(results)
+    }
+  }
+
+  // MARK: Downloads
+
+  /// More can be added while one is on its way, but not during other work.
+  var canDownload: Bool { !isBusy || !downloads.isEmpty }
+
+  func download(_ dictionary: RecommendedDictionary) {
+    guard canDownload, !downloads.contains(dictionary) else { return }
+    downloads.append(dictionary)
+    guard downloads.count == 1 else { return }
+    notice = nil
+    activity = .downloading(dictionary.name, 0)
+    downloadTask = Task {
+      var results = Results()
+      while let next = downloads.first {
+        activity = .downloading(next.name, 0)
+        do {
+          let file = try await fetch(next.download) { fraction in
+            Task { @MainActor in
+              if case .downloading(next.name, _) = self.activity {
+                self.activity = .downloading(next.name, fraction)
+              }
+            }
+          }
+          defer { try? FileManager.default.removeItem(at: file) }
+          try Task.checkCancellation()
+          results.imported.append(try await importFile(file))
+        } catch {
+          // Cancelling stops the ones that are waiting, too.
+          if Task.isCancelled { break }
+          results.failures.append("\(next.name): \(error.localizedDescription)")
+        }
+        downloads.removeFirst()
+      }
+      downloads = []
+      await finish(results)
+    }
+  }
+
+  func cancelDownloads() { downloadTask?.cancel() }
+
+  // MARK: Work
+
+  private struct Results {
+    var imported: [String] = []
+    var failures: [String] = []
+  }
+
+  /// Returns a description of what was imported.
+  private func importFile(_ url: URL) async throws -> String {
+    activity = .importing(nil)
+    defer { reload() }
+    let summary = try await Task.detached { [store] in
+      try store.importDictionary(from: url) { progress in
+        Task { @MainActor in
+          if case .importing = self.activity { self.activity = .importing(progress) }
+        }
+      }
+    }.value
+    let count =
+      summary.termCount > 0
+      ? "\(summary.termCount.formatted()) terms" : "\(summary.metaCount.formatted()) entries"
+    return "“\(summary.title)” (\(count))"
+  }
+
+  private func finish(_ results: Results) async {
+    // Lets progress already on its way arrive before the bar is removed.
+    await Task.yield()
+    activity = nil
+    if !results.failures.isEmpty {
+      notice = Notice(text: "Import failed. \(results.failures.joined(separator: " "))", isError: true)
+    } else if !results.imported.isEmpty {
+      notice = Notice(text: "Imported \(results.imported.formatted()).")
     }
   }
 

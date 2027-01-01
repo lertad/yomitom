@@ -20,7 +20,15 @@ rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$(swift build -c release --show-bin-path)/Yomitom" "$app/Contents/MacOS/"
 cp Resources/Info.plist "$app/Contents/"
-cp Resources/AppIcon.icns Resources/Credits.html LICENSE "$app/Contents/Resources/"
+cp Resources/Credits.html LICENSE "$app/Contents/Resources/"
+# Makes the light, dark and tinted icons, and a plain one for older systems.
+if ! log=$(xcrun actool Resources/AppIcon.icon --compile "$app/Contents/Resources" --app-icon AppIcon \
+  --output-partial-info-plist "$(mktemp -d)/icon.plist" --platform macosx \
+  --minimum-deployment-target 14.0 2>&1) || [[ ! -f "$app/Contents/Resources/Assets.car" ]]; then
+  echo "$log" >&2
+  echo "Could not build the icon. It needs Xcode 26 or later." >&2
+  exit 1
+fi
 cp -R Resources/Web "$app/Contents/Resources/"
 # Local symbols carry build paths, which include the user name.
 strip -S -x "$app/Contents/MacOS/Yomitom"

@@ -1,4 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#c026d3"/>
-  <text x="32" y="32" dy="0.35em" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="32" font-weight="600" fill="#ffffff">Y</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 824 824">
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4f8f"/><stop offset="1" stop-color="#1f2b57"/></linearGradient>
+<rect width="824" height="824" rx="186" fill="url(#sky)"/>
+<path d="M176 400L196 150Q202 104 244 128L440 250Z" fill="#e58a35"/>
+<path d="M226 300L236 196L322 250Z" fill="#8f4a1c"/>
+<path d="M648 400L628 150Q622 104 580 128L384 250Z" fill="#e58a35"/>
+<path d="M598 300L588 196L502 250Z" fill="#8f4a1c"/>
+<path d="M412 206C570 206 684 300 692 448C700 606 578 716 412 716S124 606 132 448C140 300 254 206 412 206Z" fill="#f09a42"/>
+<path d="M132 470C150 440 210 470 262 520C300 556 340 520 412 520S524 556 562 520C614 470 674 440 692 470C690 616 574 716 412 716S134 616 132 470Z" fill="#fff3e0"/>
+<path d="M412 560V400L306 292M412 400L518 292" fill="none" stroke="#fff3e0" stroke-width="66" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="272" cy="442" r="36" fill="#2a1a14"/>
+<circle cx="552" cy="442" r="36" fill="#2a1a14"/>
+<circle cx="284" cy="430" r="11" fill="#ffffff"/>
+<circle cx="564" cy="430" r="11" fill="#ffffff"/>
+<path d="M356 520Q412 492 468 520Q478 552 412 588Q346 552 356 520Z" fill="#2a1a14"/>
+<path d="M412 580V612M412 612Q376 656 332 628M412 612Q448 656 492 628" fill="none" stroke="#2a1a14" stroke-width="18" stroke-linecap="round"/>
 </svg>

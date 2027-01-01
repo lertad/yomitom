@@ -10,6 +10,8 @@ Read [current context](docs/PROJECT-CONTEXT.md) first, then the [decisions](docs
 - `YomitomCore` has no UI and needs no permissions. `YomitomCapture` knows nothing about dictionaries. The app connects them. Keep it that way so both stay testable.
 - Keep the menu, Settings, Setup, Debug window, README and tests in step when a feature changes.
 - Check UI work with `scripts/snapshots.sh`, which draws off screen. Never take over the screen, mouse or keyboard. Live hovering needs macOS permissions, so list it as a manual check.
+- The app goes online only when someone asks to download a dictionary. Keep it that way.
+- Use standard macOS design. The author chose not to use the lertad.me design system here.
 - Dictionary files are untrusted input. The renderer builds elements from an allowlist. Never insert dictionary text as HTML.
 - What people read is private. Never write captured text to disk or to the system log.
 - Before committing, run `swift test` and `swift format lint -r Sources Tests`. Never commit dictionaries, databases or personal data.

@@ -48,6 +48,15 @@ struct LibraryStatus: View {
   var body: some View {
     if let activity = library.activity {
       switch activity {
+      case .downloading(let name, let fraction):
+        HStack(spacing: 12) {
+          ProgressView(value: fraction) {
+            Text("Downloading \(name)…")
+          } currentValueLabel: {
+            Text(fraction.formatted(.percent.precision(.fractionLength(0)))).monospacedDigit()
+          }
+          Button("Cancel") { library.cancelDownloads() }
+        }
       case .importing(let progress?):
         ProgressView(value: progress.fraction) {
           Text("Importing “\(progress.title)”").lineLimit(1)

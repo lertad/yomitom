@@ -1,0 +1,20 @@
+{
+  "fill" : {
+    "linear-gradient" : [
+      "srgb:0.23137,0.30980,0.56078,1.00000",
+      "srgb:0.12157,0.16863,0.34118,1.00000"
+    ]
+  },
+  "groups" : [
+    {
+      "layers" : [
+        { "glass" : false, "image-name" : "face.svg", "name" : "face" },
+        { "glass" : false, "image-name" : "head.svg", "name" : "head" },
+        { "glass" : false, "image-name" : "ears.svg", "name" : "ears" }
+      ],
+      "shadow" : { "kind" : "neutral", "opacity" : 0.5 },
+      "translucency" : { "enabled" : false, "value" : 0.5 }
+    }
+  ],
+  "supported-platforms" : { "squares" : [ "macOS" ] }
+}

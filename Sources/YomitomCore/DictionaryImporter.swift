@@ -4,7 +4,7 @@ extension DictionaryStore {
   /// Imports a Yomitan format 3 zip. Blocking: call it off the main thread.
   ///
   /// The new dictionary stays hidden until every bank is in, then replaces any
-  /// dictionary with the same title in one step. A failed import leaves the existing
+  /// dictionary with the same title, or another release of it, in one step. A failed import leaves the existing
   /// dictionary alone.
   public func importDictionary(
     from zip: URL, onProgress: @Sendable (ImportProgress) -> Void = { _ in }
@@ -159,14 +159,22 @@ extension DictionaryStore {
     return true
   }
 
+  /// Some dictionaries carry their release date in the title: "Jitendex.org [2026-11-23]".
+  private static func withoutDate(_ title: String) -> String {
+    title.replacing(/\s*\[\d{4}-\d{2}-\d{2}\]$/, with: "")
+  }
+
   /// Makes a finished import visible, inheriting the position and on/off state of the
   /// dictionary it replaces.
   private static func publish(
     _ database: SQLiteDatabase, id: Int64, title: String, terms: Int, metas: Int
   ) throws -> Bool {
-    let old = try database.rows(
-      "SELECT id, enabled, priority FROM dictionaries WHERE title = ?", [.text(title)]
-    ) { (id: $0.int64(0), enabled: $0.int64(1), priority: $0.int64(2)) }.first
+    let others = try database.rows(
+      "SELECT id, enabled, priority, title FROM dictionaries WHERE importing = 0 ORDER BY priority, id"
+    ) { (id: $0.int64(0), enabled: $0.int64(1), priority: $0.int64(2), title: $0.text(3)) }
+    let old =
+      others.first { $0.title == title }
+      ?? others.first { withoutDate($0.title) == withoutDate(title) }
     let next = try database.integer(
       "SELECT COALESCE(MAX(priority), -1) + 1 FROM dictionaries WHERE importing = 0")
     if let old { try deleteRows(database, dictionaryID: old.id) }

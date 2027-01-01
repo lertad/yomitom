@@ -1,4 +1,4 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
+<img src="assets/icon.svg" width="96" height="96" alt="Yomitom icon: a dog with a Y on its face">
 
 # Yomitom
 
@@ -9,8 +9,8 @@ Hold <kbd>⌥ Option</kbd> and hover over Japanese text anywhere on your Mac to 
 - **Works across apps:** browsers, Finder, menus, Notes, chat apps and more.
 - **Reads pictures too:** images, PDFs, subtitles and games, using the text recognition built into macOS.
 - **Understands inflection:** 食べさせられたくなかった finds 食べる.
-- **Uses [Yomitan](https://yomitan.wiki/dictionaries/) dictionaries** (format 3).
-- **Private:** the app makes no network requests, and what you read never leaves your Mac.
+- **Uses [Yomitan](https://yomitan.wiki/dictionaries/#japanese) dictionaries** (format 3), and can download the recommended ones for you.
+- **Private:** what you read never leaves your Mac. The app goes online only when you ask it to download a dictionary.
 
 ## Install
 
@@ -40,7 +40,18 @@ If macOS shows access as granted but Yomitom disagrees, remove Yomitom from the 
 
 ### Dictionaries
 
-Yomitom comes without dictionaries. [Jitendex](https://jitendex.org/pages/downloads.html) is a good first one: download the Yomitan version and import the zip without unpacking it. [Yomitan's list](https://yomitan.wiki/dictionaries/) has more, including names, pitch accents and frequencies. Each has its own licence.
+Yomitom comes without dictionaries. As in Yomitan, choose **Get Recommended Dictionaries…** in Setup or Settings and click **Download** beside the ones you want:
+
+| Dictionary | What it adds |
+|---|---|
+| [Jitendex](https://jitendex.org) | Japanese–English definitions. Start with this one. |
+| [JMnedict](https://github.com/yomidevs/jmdict-yomitan#jmnedict-for-yomitan) | Names of people, places and organisations |
+| [BCCWJ](https://github.com/Kuuuube/yomitan-dictionaries#bccwj-suw-luw-combined) | How common a word is in written Japanese |
+| [JPDB](https://github.com/Kuuuube/yomitan-dictionaries#jpdb-v22-frequency) | How common a word is in anime, dramas, novels and games |
+
+**Get Latest** replaces an installed Jitendex or JMnedict with the newest release and keeps its place in the order.
+
+The list follows [Yomitan's dictionary page](https://yomitan.wiki/dictionaries/#japanese), which explains more options. To use another dictionary, download its zip, don't unpack it, and choose **Import…** in Settings. Kanji-only dictionaries such as KANJIDIC aren't supported yet. Each dictionary has its own licence.
 
 ## Use
 

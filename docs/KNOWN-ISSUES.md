@@ -4,6 +4,8 @@
 
 - **Vertical text** is not supported by either capture method.
 - **Images inside entries** show as `[title]`. It affects 597 Jitendex entries. The importer would have to keep the image files.
+- **Kanji-only dictionaries** such as KANJIDIC can't be imported.
+- **Dictionaries don't say when an update exists.** Get Latest always downloads the newest release, even if it is already installed.
 - **Menu items** publish no character positions, so the word is estimated and lookup widens by three characters. Dense menus can still pick a neighbour.
 - **Browser address bars and tab strips** publish no text and always use OCR.
 - **An app that reports a wrong position and exposes neither text bounds nor a measurable frame** is trusted, because there is nothing to compare with. Not seen in practice.
