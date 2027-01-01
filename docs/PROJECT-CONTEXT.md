@@ -4,7 +4,7 @@ Updated 2027-01-01.
 
 ## State
 
-Version 2.0.0, a native rebuild with every feature of the Glaze version. Built for one person's daily use. All automated checks pass. **Not yet checked:** live hovering in real apps, which needs macOS permissions that only the user can grant. See the checklist below.
+Version 2.0.0, a native rebuild with every feature of the Glaze version. Built for one person's daily use. All automated checks pass, and the user confirmed on 2027-01-01 that it works live. Repeat the checklist below after changing capture, permissions or the popup.
 
 ## What was verified
 
@@ -30,4 +30,4 @@ Ideas from the Glaze version's plan. None is approved for building yet.
 
 - Public release: Developer ID signing and notarization, updates, a dictionary downloader, an FAQ and attributions. Blocked by the licence question in [known issues](KNOWN-ISSUES.md).
 - Search box for typed words, lookup history, lookups inside the popup, Anki export, audio.
-- A dog mascot icon. The current book icon came from the Glaze version.
+- A dog mascot icon. The current app icon came from the Glaze version. The menu bar icon is a plain ¥, chosen by the user.

@@ -98,8 +98,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenu
     }
     withObservationTracking {
       let needsAccess = !model.permissions.accessibility
-      button.image = NSImage(
-        systemSymbolName: "character.book.closed", accessibilityDescription: "Yomitom")
+      button.image = NSImage(systemSymbolName: "yensign", accessibilityDescription: "Yomitom")
       button.appearsDisabled = !model.isListening
       button.imagePosition = .imageLeading
       button.title = needsAccess ? "!" : ""
