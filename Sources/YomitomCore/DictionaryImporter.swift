@@ -5,7 +5,7 @@ extension DictionaryStore {
   ///
   /// The new dictionary stays hidden until every bank is in, then replaces any
   /// dictionary with the same title in one step. A failed import leaves the existing
-  /// dictionary alone (the Glaze version deleted it first).
+  /// dictionary alone.
   public func importDictionary(
     from zip: URL, onProgress: @Sendable (ImportProgress) -> Void = { _ in }
   ) throws -> ImportSummary {

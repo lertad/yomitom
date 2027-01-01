@@ -55,8 +55,6 @@ struct LibraryStatus: View {
           Text(description(of: progress)).monospacedDigit()
         }
       case .importing(nil): ProgressView { Text("Opening zip…") }.progressViewStyle(.linear)
-      case .copying(let fraction):
-        ProgressView(value: fraction) { Text("Copying dictionaries…") }
       case .deleting(let title):
         ProgressView { Text("Deleting “\(title)”…").lineLimit(1) }.progressViewStyle(.linear)
       }
@@ -76,25 +74,5 @@ struct LibraryStatus: View {
     if progress.phase == .finishing { return "Finishing…" }
     return
       "\(progress.banksDone) of \(progress.banksTotal) files · \(progress.termCount.formatted()) terms"
-  }
-}
-
-/// Shown while the Glaze version runs, because both would react to the same key.
-struct PreviousVersionNotice: View {
-  let model: AppModel
-
-  var body: some View {
-    if model.isPreviousVersionRunning {
-      HStack(alignment: .firstTextBaseline) {
-        Label {
-          Text("The Glaze version of Yomitom is also running, so two popups can appear.")
-            .fixedSize(horizontal: false, vertical: true)
-        } icon: {
-          Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
-        }
-        Spacer()
-        Button("Quit Glaze Version") { model.quitPreviousVersion() }
-      }
-    }
   }
 }

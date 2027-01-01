@@ -44,7 +44,6 @@ struct DictionaryStoreTests {
     #expect(try workspace.rowCount("terms") == 3)
   }
 
-  /// The Glaze version deleted the old dictionary before reading the new one.
   @Test func aFailedImportLeavesTheOldDictionaryAlone() throws {
     try workspace.install("A", terms: [term("猫", "ねこ")])
     let broken = try workspace.zip([
@@ -133,63 +132,12 @@ struct DictionaryStoreTests {
     #expect(try workspace.words("語一").first == "語一")
   }
 
-  // MARK: Copying from the Glaze version
-
-  /// Builds the old app's folder: schema version 1, with rows still in the write-ahead log.
-  private func previousFolder() throws -> (URL, SQLiteDatabase) {
-    let folder = workspace.folder.appending(path: "old")
-    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-    try Data(#"{"triggerKey": "control", "scanLength": 12}"#.utf8)
-      .write(to: folder.appending(path: "settings.json"))
-    let old = try SQLiteDatabase(url: folder.appending(path: "yomitom.db"))
-    try old.execute(
-      """
-      PRAGMA journal_mode = WAL;
-      CREATE TABLE dictionaries(id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL UNIQUE,
-        revision TEXT, enabled INTEGER NOT NULL DEFAULT 1, priority INTEGER NOT NULL DEFAULT 0,
-        term_count INTEGER NOT NULL DEFAULT 0, meta_count INTEGER NOT NULL DEFAULT 0, imported_at TEXT);
-      CREATE TABLE terms(id INTEGER PRIMARY KEY, dict_id INTEGER NOT NULL, expression TEXT NOT NULL,
-        reading TEXT NOT NULL, def_tags TEXT, rules TEXT NOT NULL DEFAULT '', score INTEGER NOT NULL DEFAULT 0,
-        glossary_json TEXT NOT NULL, sequence INTEGER, term_tags TEXT);
-      CREATE INDEX idx_terms_expression ON terms(expression);
-      CREATE INDEX idx_terms_reading ON terms(reading);
-      CREATE TABLE term_meta(dict_id INTEGER NOT NULL, expression TEXT NOT NULL, mode TEXT NOT NULL,
-        data_json TEXT NOT NULL);
-      CREATE INDEX idx_term_meta_expression ON term_meta(expression);
-      PRAGMA user_version = 1;
-      INSERT INTO dictionaries(id, title, priority, term_count) VALUES(7, 'Old words', 0, 1);
-      INSERT INTO terms(dict_id, expression, reading, glossary_json) VALUES(7, '猫', 'ねこ', '["cat"]');
-      """)
-    return (folder, old)
-  }
-
-  @Test func copiesFromThePreviousVersionWhileItIsOpen() throws {
-    let (folder, old) = try previousFolder()
-    let previous = try #require(PreviousVersion(folder: folder))
-    #expect(previous.dictionaryTitles() == ["Old words"])
-    #expect(previous.settings()["triggerKey"] as? String == "control")
-    try previous.copyDictionaries(into: workspace.store)
-    #expect(try workspace.words("猫") == ["猫"])
-    // The copy is upgraded and usable; the original is untouched and still open.
-    try workspace.install("New", terms: [term("犬", "いぬ")])
-    #expect(try workspace.store.dictionaries().map(\.title) == ["Old words", "New"])
-    #expect(try old.integer("PRAGMA user_version") == 1)
-    #expect(try old.integer("SELECT COUNT(*) FROM terms") == 1)
-    let leftovers = try FileManager.default.contentsOfDirectory(atPath: workspace.folder.path)
-    #expect(!leftovers.contains { $0.contains("copying") })
-  }
-
-  @Test func copyingNeverOverwritesInstalledDictionaries() throws {
-    let (folder, _) = try previousFolder()
-    try workspace.install("Mine", terms: [term("犬", "いぬ")])
-    #expect(throws: YomitomError.dictionariesAlreadyPresent) {
-      try PreviousVersion(folder: folder)?.copyDictionaries(into: workspace.store)
+  @Test func refusesFilesItDoesNotUnderstand() throws {
+    for version in [1, 99] {
+      let url = workspace.folder.appending(path: "version-\(version).db")
+      try SQLiteDatabase(url: url).execute("PRAGMA user_version = \(version)")
+      #expect(throws: YomitomError.self) { try DictionaryStore(url: url) }
     }
-    #expect(try workspace.words("犬") == ["犬"])
-  }
-
-  @Test func noPreviousVersion() {
-    #expect(PreviousVersion(folder: workspace.folder.appending(path: "nowhere")) == nil)
   }
 }
 

@@ -31,15 +31,15 @@
         url: .temporaryDirectory.appending(path: "yomitom-empty-\(UUID().uuidString)/dictionaries.db"))
       defer { try? FileManager.default.removeItem(at: empty.url.deletingLastPathComponent()) }
 
-      func model(_ store: DictionaryStore, granted: Bool, previous: PreviousVersion? = nil) -> AppModel {
+      func model(_ store: DictionaryStore, granted: Bool) -> AppModel {
         let defaults = UserDefaults(suiteName: "me.lertad.yomitom.snapshots")!
         defaults.removePersistentDomain(forName: "me.lertad.yomitom.snapshots")
         return AppModel(
           store: store, settings: SettingsStore(defaults: defaults),
-          permissions: Permissions(accessibility: granted, screenRecording: granted), previous: previous)
+          permissions: Permissions(accessibility: granted, screenRecording: granted))
       }
       let ready = model(store, granted: true)
-      let fresh = model(empty, granted: false, previous: PreviousVersion())
+      let fresh = model(empty, granted: false)
       let importing = model(store, granted: true)
       importing.library.activity = .importing(
         ImportProgress(

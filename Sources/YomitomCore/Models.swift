@@ -91,7 +91,6 @@ public enum YomitomError: LocalizedError, Equatable {
   case unsupportedFormat(String)
   case damagedArchive(String)
   case notEnoughSpace(neededBytes: Int64)
-  case dictionariesAlreadyPresent
 
   public var errorDescription: String? {
     switch self {
@@ -101,8 +100,6 @@ public enum YomitomError: LocalizedError, Equatable {
     case .damagedArchive(let message): message
     case .notEnoughSpace(let bytes):
       "Not enough free disk space. About \(ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)) is needed."
-    case .dictionariesAlreadyPresent:
-      "Dictionaries are already installed here. Delete them first to copy from the previous version."
     }
   }
 }

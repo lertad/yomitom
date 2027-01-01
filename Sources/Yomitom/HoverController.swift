@@ -29,7 +29,7 @@ struct HoverRecord: Identifiable {
 /// Connects the trigger, capture, lookup and popup.
 ///
 /// Every hover runs in one task. Releasing the key, pressing Escape or starting another
-/// hover cancels it, and nothing is shown after a cancel. In the Glaze version a slow
+/// hover cancels it, and nothing is shown after a cancel. Otherwise a slow
 /// capture could finish after release and leave the popup stuck.
 @MainActor @Observable
 final class HoverController {

@@ -119,7 +119,7 @@ struct EntryRenderingTests {
 
 @MainActor
 struct SettingsTests {
-  @Test func readsTheGlazeVersionsSettings() {
+  @Test func readsSavedSettings() {
     let settings = Settings(values: [
       "enabled": false, "triggerKey": "control", "scanLength": 12, "captureMode": "ocr",
       "popupWidth": 500, "popupHeight": 9000, "popupTextSize": "large", "onboardingCompleted": true,

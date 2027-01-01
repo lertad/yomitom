@@ -27,6 +27,8 @@
 	<!-- Menu bar only, no Dock icon. -->
 	<key>LSUIElement</key>
 	<true/>
+	<key>NSHumanReadableCopyright</key>
+	<string>© 2027 Lertad Supadhiloke</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 </dict>

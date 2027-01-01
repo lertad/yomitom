@@ -12,13 +12,13 @@ public final class DictionaryStore: Sendable {
   /// SQLite handles are only ever touched while holding the lock.
   private final class Connection: @unchecked Sendable {
     private let lock = NSLock()
-    private var database: SQLiteDatabase
+    private let database: SQLiteDatabase
     init(_ database: SQLiteDatabase) { self.database = database }
 
-    func use<T>(_ body: (inout SQLiteDatabase) throws -> T) rethrows -> T {
+    func use<T>(_ body: (SQLiteDatabase) throws -> T) rethrows -> T {
       lock.lock()
       defer { lock.unlock() }
-      return try body(&database)
+      return try body(database)
     }
   }
 
@@ -31,21 +31,22 @@ public final class DictionaryStore: Sendable {
   }
 
   func read<T>(_ body: (SQLiteDatabase) throws -> T) throws -> T {
-    try reader.use { try body($0) }
+    try reader.use(body)
   }
 
   func write<T>(_ body: (SQLiteDatabase) throws -> T) throws -> T {
-    try writer.use { try body($0) }
+    try writer.use(body)
   }
 
   // MARK: Schema
 
+  /// Starts at 2. Version 1 belonged to a prototype and was never released.
   static let schemaVersion: Int64 = 2
 
   private static func openWriter(_ url: URL) throws -> SQLiteDatabase {
     let database = try SQLiteDatabase(url: url)
     try database.execute("PRAGMA journal_mode = WAL")
-    // NORMAL is safe against corruption in WAL mode. The old importer used OFF.
+    // NORMAL is safe against corruption in WAL mode.
     try database.execute("PRAGMA synchronous = NORMAL")
     try migrate(database)
     try removeAbandonedImports(database)
@@ -57,7 +58,10 @@ public final class DictionaryStore: Sendable {
     guard version <= schemaVersion else {
       throw YomitomError.database("the dictionary file was created by a newer version of Yomitom")
     }
-    if version < 1 {
+    guard version != 1 else {
+      throw YomitomError.database("the dictionary file is from an unsupported early version")
+    }
+    if version == 0 {
       try database.transaction {
         try database.execute(
           """
@@ -69,7 +73,8 @@ public final class DictionaryStore: Sendable {
             priority INTEGER NOT NULL DEFAULT 0,
             term_count INTEGER NOT NULL DEFAULT 0,
             meta_count INTEGER NOT NULL DEFAULT 0,
-            imported_at TEXT
+            imported_at TEXT,
+            importing INTEGER NOT NULL DEFAULT 0
           );
           CREATE TABLE terms(
             id INTEGER PRIMARY KEY,
@@ -85,6 +90,7 @@ public final class DictionaryStore: Sendable {
           );
           CREATE INDEX idx_terms_expression ON terms(expression);
           CREATE INDEX idx_terms_reading ON terms(reading);
+          CREATE INDEX idx_terms_dictionary ON terms(dict_id);
           CREATE TABLE term_meta(
             dict_id INTEGER NOT NULL REFERENCES dictionaries(id),
             expression TEXT NOT NULL,
@@ -92,18 +98,6 @@ public final class DictionaryStore: Sendable {
             data_json TEXT NOT NULL
           );
           CREATE INDEX idx_term_meta_expression ON term_meta(expression);
-          PRAGMA user_version = 1;
-          """)
-      }
-    }
-    if version < 2 {
-      // Version 1 is the Glaze app's schema. Version 2 makes deleting a large
-      // dictionary fast and lets an import stay invisible until it completes.
-      try database.transaction {
-        try database.execute(
-          """
-          ALTER TABLE dictionaries ADD COLUMN importing INTEGER NOT NULL DEFAULT 0;
-          CREATE INDEX idx_terms_dictionary ON terms(dict_id);
           CREATE INDEX idx_term_meta_dictionary ON term_meta(dict_id);
           PRAGMA user_version = 2;
           """)
@@ -179,23 +173,5 @@ public final class DictionaryStore: Sendable {
     let total = (try? database.integer("PRAGMA page_count")) ?? 0
     if free > 1000, free > total / 5 { try? database.execute("VACUUM") }
     try? database.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-  }
-
-  /// Swaps in a prepared database file. Used when copying from the previous version.
-  func replaceDatabase(with prepared: URL) throws {
-    try writer.use { writer in
-      try reader.use { reader in
-        reader.close()
-        writer.close()
-        for suffix in ["-wal", "-shm"] {
-          try? FileManager.default.removeItem(atPath: url.path + suffix)
-        }
-        let move = Result { try FileManager.default.replaceItemAt(url, withItemAt: prepared) }
-        // Reopen whatever is now in place, even if the move failed.
-        writer = try Self.openWriter(url)
-        reader = try SQLiteDatabase(url: url)
-        _ = try move.get()
-      }
-    }
   }
 }

@@ -21,8 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenu
         url: .applicationSupportDirectory.appending(path: "Yomitom/dictionaries.db"))
     } catch { return failToOpen(error) }
 
-    let model = AppModel(
-      store: store, settings: SettingsStore(), permissions: Permissions(), previous: PreviousVersion())
+    let model = AppModel(store: store, settings: SettingsStore(), permissions: Permissions())
     self.model = model
     NSApp.mainMenu = mainMenu()
     model.start()
@@ -124,9 +123,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenu
     add(settings.isEnabled ? "Yomitom is on" : "Yomitom is off", nil)
     if !model.permissions.accessibility { add("⚠️ Accessibility access needed…", #selector(openSetup)) }
     if model.library.dictionaries.isEmpty { add("⚠️ No dictionaries yet…", #selector(openSetup)) }
-    if model.isPreviousVersionRunning {
-      add("⚠️ Glaze version is also running…", #selector(openSetup))
-    }
     menu.addItem(.separator())
     add(settings.isEnabled ? "Disable" : "Enable", #selector(toggle))
     menu.addItem(.separator())
@@ -233,7 +229,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenu
   func validateMenuItem(_ menuItem: NSMenuItem) -> Bool { true }
 }
 
-/// Closes with Escape, like the Glaze version's windows.
+/// Closes with Escape.
 private final class AppWindow: NSWindow {
   override func cancelOperation(_ sender: Any?) { performClose(sender) }
 }

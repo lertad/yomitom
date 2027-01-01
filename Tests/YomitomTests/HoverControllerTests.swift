@@ -84,7 +84,7 @@ struct HoverControllerTests {
     #expect(controller.records.last?.outcome == "range: 日本語")
   }
 
-  /// The Glaze version's popup stayed on screen when a slow capture finished late.
+  /// A capture that finishes late must not leave the popup on screen.
   @Test(arguments: [HoverTrigger.Event.ended, .escape])
   func nothingAppearsAfterReleaseDuringASlowCapture(event: HoverTrigger.Event) async {
     let gate = Gate(isOpen: false)

@@ -7,8 +7,9 @@ import Foundation
 /// is what the result is. A candidate is only valid for an entry whose own
 /// conjugation class overlaps the candidate's.
 ///
-/// Ported one-to-one from the Glaze version, which was modelled on Yomitan's
-/// japanese-transforms (GPL-3.0). See docs/KNOWN-ISSUES.md before distributing.
+/// The rule table is modelled on japanese-transforms.js from Yomitan,
+/// Copyright (C) 2024-2026 Yomitan Authors, GPL-3.0-or-later.
+/// https://github.com/yomidevs/yomitan
 struct Conditions: OptionSet, Hashable, Sendable {
   let rawValue: UInt8
   static let ichidan = Conditions(rawValue: 1 << 0)

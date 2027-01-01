@@ -11,7 +11,6 @@ import YomitomCore
 final class DictionaryLibrary {
   enum Activity: Equatable {
     case importing(ImportProgress?)
-    case copying(Double)
     case deleting(String)
   }
   struct Notice: Equatable {
@@ -98,28 +97,6 @@ final class DictionaryLibrary {
         failures.isEmpty
         ? Notice(text: "Imported \(imported.formatted()).")
         : Notice(text: "Import failed. \(failures.joined(separator: " "))", isError: true)
-    }
-  }
-
-  /// Returns whether the dictionaries were copied.
-  func copy(from previous: PreviousVersion) async -> Bool {
-    guard !isBusy else { return false }
-    notice = nil
-    activity = .copying(0)
-    defer {
-      activity = nil
-      reload()
-    }
-    do {
-      try await Task.detached { [store] in
-        try previous.copyDictionaries(into: store) { fraction in
-          Task { @MainActor in if case .copying = self.activity { self.activity = .copying(fraction) } }
-        }
-      }.value
-      return true
-    } catch {
-      report(error)
-      return false
     }
   }
 

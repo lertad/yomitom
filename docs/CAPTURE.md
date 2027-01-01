@@ -1,6 +1,6 @@
 # How text capture works
 
-And why. This condenses the Glaze version's debugging history, so that nothing here has to be learned twice.
+And why. This condenses a long debugging history, so that nothing here has to be learned twice.
 
 ## The order
 

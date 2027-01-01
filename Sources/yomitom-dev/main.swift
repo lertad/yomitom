@@ -17,14 +17,6 @@ do {
     let summary = try store.importDictionary(from: URL(filePath: arguments[2]))
     print("\(summary) in \(Date().timeIntervalSince(start))s")
 
-  case "copy-previous" where arguments.count == 2:
-    guard let previous = PreviousVersion() else { fail("No previous version found") }
-    let store = try DictionaryStore(url: URL(filePath: arguments[1]))
-    let start = Date()
-    try previous.copyDictionaries(into: store)
-    for dictionary in try store.dictionaries() { print(dictionary) }
-    print("copied in \(Date().timeIntervalSince(start))s")
-
   case "lookup" where arguments.count == 2:
     // One JSON result per line of standard input, scanning from each character.
     let store = try DictionaryStore(url: URL(filePath: arguments[1]))
@@ -40,7 +32,6 @@ do {
     print(
       """
       yomitom-dev import <database> <dictionary.zip>
-      yomitom-dev copy-previous <database>     copy from the Glaze app (read-only)
       yomitom-dev lookup <database> < text     JSON results for every character
       """)
   }

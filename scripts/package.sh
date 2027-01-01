@@ -20,7 +20,7 @@ rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$(swift build -c release --show-bin-path)/Yomitom" "$app/Contents/MacOS/"
 cp Resources/Info.plist "$app/Contents/"
-cp Resources/AppIcon.icns "$app/Contents/Resources/"
+cp Resources/AppIcon.icns Resources/Credits.html LICENSE "$app/Contents/Resources/"
 cp -R Resources/Web "$app/Contents/Resources/"
 # Local symbols carry build paths, which include the user name.
 strip -S -x "$app/Contents/MacOS/Yomitom"

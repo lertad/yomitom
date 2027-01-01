@@ -12,7 +12,7 @@ struct SetupView: View {
     VStack(spacing: 0) {
       Form {
         Section {
-          PreviousVersionNotice(model: model)
+          EmptyView()
         } header: {
           Text(
             "Hold \(model.settings.current.triggerKey.label) and hover over Japanese text anywhere on your Mac to see its reading, pitch accent, frequency, and definition."
@@ -92,12 +92,12 @@ struct SetupView: View {
       }
       if !model.library.isBusy {
         HStack {
-          if model.canCopyPrevious {
-            Button("Copy from Glaze Version") { Task { await model.copyPrevious() } }
-              .buttonStyle(.borderedProminent)
-              .help("Copies your dictionaries and settings. The Glaze version is not changed.")
-          }
           Button("Import Dictionary…") { model.library.chooseAndImport() }
+          if count == 0 {
+            Spacer()
+            Link("Get Jitendex", destination: URL(string: "https://jitendex.org/pages/downloads.html")!)
+              .help("A free Japanese–English dictionary. Opens in your browser.")
+          }
         }
       }
     }

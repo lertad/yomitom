@@ -11,24 +11,17 @@ final class AppModel {
   let permissions: Permissions
   let library: DictionaryLibrary
   let hover: HoverController
-  @ObservationIgnored let previous: PreviousVersion?
 
-  private(set) var isPreviousVersionRunning = false
   private(set) var launchesAtLogin = false
   private(set) var loginItemProblem: String?
 
   @ObservationIgnored private let popup: PopupPanel
   @ObservationIgnored private let monitor = HoverMonitor()
   @ObservationIgnored private let pipeline = CapturePipeline()
-  @ObservationIgnored private var observers: [NSObjectProtocol] = []
 
-  init(
-    store: DictionaryStore, settings: SettingsStore, permissions: Permissions,
-    previous: PreviousVersion?
-  ) {
+  init(store: DictionaryStore, settings: SettingsStore, permissions: Permissions) {
     self.settings = settings
     self.permissions = permissions
-    self.previous = previous
     library = DictionaryLibrary(store: store)
     popup = PopupPanel()
     hover = HoverController(
@@ -41,16 +34,6 @@ final class AppModel {
     monitor.trigger.onEvent = { [hover] in hover.handle($0) }
     settings.onChange = { [weak self] _ in self?.apply() }
     permissions.onChange = { [weak self] in self?.apply() }
-    let center = NSWorkspace.shared.notificationCenter
-    for name in [
-      NSWorkspace.didLaunchApplicationNotification, NSWorkspace.didTerminateApplicationNotification,
-    ] {
-      observers.append(
-        center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-          MainActor.assumeIsolated { self?.refreshPreviousVersion() }
-        })
-    }
-    refreshPreviousVersion()
     refreshLoginItem()
     apply()
   }
@@ -77,29 +60,6 @@ final class AppModel {
       // Other apps go back to how they were. Off the main thread, as it asks each of them.
       Task.detached { [pipeline] in pipeline.stop() }
     }
-  }
-
-  // MARK: Previous version
-
-  private var previousApps: [NSRunningApplication] {
-    NSRunningApplication.runningApplications(withBundleIdentifier: PreviousVersion.bundleIdentifier)
-  }
-
-  private func refreshPreviousVersion() { isPreviousVersionRunning = !previousApps.isEmpty }
-
-  func quitPreviousVersion() { previousApps.forEach { $0.terminate() } }
-
-  var canCopyPrevious: Bool { previous != nil && library.dictionaries.isEmpty }
-
-  /// Brings over dictionaries, then settings.
-  func copyPrevious() async {
-    guard let previous, await library.copy(from: previous) else { return }
-    var copied = Settings(values: previous.settings())
-    copied.theme = settings.current.theme
-    // The setup window is still open, and the permissions are new.
-    copied.onboardingCompleted = settings.current.onboardingCompleted
-    settings.current = copied
-    library.notice = .init(text: "Copied your dictionaries and settings.")
   }
 
   // MARK: Launch at login

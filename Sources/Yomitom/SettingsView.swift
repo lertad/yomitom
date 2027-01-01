@@ -9,8 +9,6 @@ struct SettingsView: View {
   var body: some View {
     @Bindable var store = model.settings
     Form {
-      if model.isPreviousVersionRunning { Section { PreviousVersionNotice(model: model) } }
-
       Section {
         Toggle(isOn: $store.current.isEnabled) {
           RowLabel(

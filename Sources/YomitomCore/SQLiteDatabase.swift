@@ -6,10 +6,8 @@ final class SQLiteDatabase {
   private(set) var handle: OpaquePointer?
   private var cached: [String: Statement] = [:]
 
-  init(url: URL, readOnly: Bool = false) throws {
-    let flags =
-      (readOnly ? SQLITE_OPEN_READONLY : SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE)
-      | SQLITE_OPEN_NOMUTEX
+  init(url: URL) throws {
+    let flags = SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_NOMUTEX
     guard sqlite3_open_v2(url.path, &handle, flags, nil) == SQLITE_OK else {
       let message = handle.map { String(cString: sqlite3_errmsg($0)) } ?? "cannot open file"
       sqlite3_close_v2(handle)
